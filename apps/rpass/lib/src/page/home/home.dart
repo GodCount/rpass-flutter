@@ -171,27 +171,23 @@ class _MobileHomePage extends StatelessWidget {
     final t = I18n.of(context)!;
 
     return Scaffold(
-      body: Column(
-        children: [
-          Expanded(child: child),
-          NavigationBar(
-            selectedIndex: context.tabsRouter.activeIndex,
-            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-            onDestinationSelected: context.tabsRouter.setActiveIndex,
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.account_box_outlined),
-                label: t.password,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.groups_2_rounded),
-                label: t.group,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.settings),
-                label: t.setting,
-              ),
-            ],
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: context.tabsRouter.activeIndex,
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+        onDestinationSelected: context.tabsRouter.setActiveIndex,
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.account_box_outlined),
+            label: t.password,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.groups_2_rounded),
+            label: t.group,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.settings),
+            label: t.setting,
           ),
         ],
       ),
