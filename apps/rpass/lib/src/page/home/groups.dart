@@ -71,6 +71,10 @@ class _GroupsPageState extends State<GroupsPage>
           _selectUuid = uuid;
         });
       }
+    } else if (_selectUuid != null) {
+      setState(() {
+        _selectUuid = null;
+      });
     }
   }
 
