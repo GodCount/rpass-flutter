@@ -430,8 +430,8 @@ class _LookAccountPageState extends State<LookAccountPage>
                       icon: KdbxIconWidget(
                         kdbxIcon: _kdbxIcon,
                         size: 24,
-                        errorCallback: _kdbxIcon.source != null
-                            ? (error) {
+                        onError: _kdbxIcon.source != null
+                            ? (error, _) {
                                 showToast("Load Image $error");
                               }
                             : null,

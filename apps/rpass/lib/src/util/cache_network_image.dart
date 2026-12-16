@@ -34,6 +34,9 @@ class FetchNetworkImage {
       RequestOptions(
         baseUrl: url,
         responseType: .bytes,
+        connectTimeout: const Duration(seconds: 1),
+        receiveTimeout: const Duration(seconds: 1),
+        sendTimeout: const Duration(milliseconds: 300),
         onReceiveProgress: onReceiveProgress,
       ),
     );
@@ -85,7 +88,12 @@ class MemoryImageCacheManager {
 }
 
 class CacheNetworkImage extends ImageProvider<CacheNetworkImage> {
-  const CacheNetworkImage(this.url, {this.scale = 1.0, this.fetchNetworkImage});
+  const CacheNetworkImage(
+    this.url, {
+    this.scale = 1.0,
+    this.fetchNetworkImage,
+    this.onError,
+  });
 
   static final FaviconCacheManager cacheManager = FaviconCacheManager();
 
@@ -94,6 +102,8 @@ class CacheNetworkImage extends ImageProvider<CacheNetworkImage> {
   final double scale;
 
   final FetchNetworkImage? fetchNetworkImage;
+
+  final ImageErrorListener? onError;
 
   static final FetchNetworkImage _defaultFetchNetworkImage =
       FetchNetworkImage();
@@ -116,7 +126,7 @@ class CacheNetworkImage extends ImageProvider<CacheNetworkImage> {
 
     MemoryImageCacheManager.instance.add(key);
 
-    return MultiFrameImageStreamCompleter(
+    final imageStreamCompleter = MultiFrameImageStreamCompleter(
       codec: _loadAsync(key, chunkEvents, decode: decode),
       chunkEvents: chunkEvents.stream,
       scale: key.scale,
@@ -126,6 +136,14 @@ class CacheNetworkImage extends ImageProvider<CacheNetworkImage> {
         DiagnosticsProperty<CacheNetworkImage>('Image key', key),
       ],
     );
+
+    if (onError != null) {
+      imageStreamCompleter.addListener(
+        ImageStreamListener((_, _) {}, onError: onError),
+      );
+    }
+
+    return imageStreamCompleter;
   }
 
   Future<ui.Codec> _loadAsync(
@@ -154,7 +172,7 @@ class CacheNetworkImage extends ImageProvider<CacheNetworkImage> {
           chunkEvents.add(
             ImageChunkEvent(
               cumulativeBytesLoaded: cumulative,
-              expectedTotalBytes: total,
+              expectedTotalBytes: total > 0 ? total : null,
             ),
           );
         },
