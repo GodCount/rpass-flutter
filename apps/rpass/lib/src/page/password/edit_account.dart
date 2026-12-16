@@ -320,6 +320,7 @@ class _EditAccountPageState extends State<EditAccountPage>
               kdbxKey: KdbxKeyCommon.TITLE,
               kdbxEntry: _kdbxEntry,
               onSaved: _entryFieldSaved,
+              textInputAction: .next,
             ),
           ]),
           // 账号信息
@@ -343,21 +344,25 @@ class _EditAccountPageState extends State<EditAccountPage>
               kdbxKey: KdbxKeyCommon.USER_NAME,
               kdbxEntry: _kdbxEntry,
               onSaved: _entryFieldSaved,
+              textInputAction: .next,
             ),
             EntryField(
               kdbxKey: KdbxKeyCommon.EMAIL,
               kdbxEntry: _kdbxEntry,
               onSaved: _entryFieldSaved,
+              textInputAction: .next,
             ),
             EntryField(
               kdbxKey: KdbxKeyCommon.PASSWORD,
               kdbxEntry: _kdbxEntry,
               onSaved: _entryFieldSaved,
+              textInputAction: .next,
             ),
             EntryField(
               kdbxKey: KdbxKeyCommon.OTP,
               kdbxEntry: _kdbxEntry,
               onSaved: _entryFieldSaved,
+              textInputAction: .next,
             ),
           ]),
           // 自动填充信息
@@ -382,17 +387,20 @@ class _EditAccountPageState extends State<EditAccountPage>
                 kdbxKey: KdbxKeySpecial.AUTO_TYPE,
                 kdbxEntry: _kdbxEntry,
                 onSaved: _entryFieldSaved,
+                textInputAction: .next,
               ),
             if (isMobile)
               EntryField(
                 kdbxKey: KdbxKeySpecial.AUTO_FILL_PACKAGE_NAME,
                 kdbxEntry: _kdbxEntry,
                 onSaved: _entryFieldSaved,
+                textInputAction: .next,
               ),
             EntryField(
               kdbxKey: KdbxKeyCommon.URL,
               kdbxEntry: _kdbxEntry,
               onSaved: _entryFieldSaved,
+              textInputAction: .next,
             ),
             ..._urlsFields.map(
               (item) => EntryField(
@@ -401,6 +409,7 @@ class _EditAccountPageState extends State<EditAccountPage>
                 kdbxEntry: _kdbxEntry,
                 onDeleted: _entryUrlDelete,
                 onSaved: _entryFieldSaved,
+                textInputAction: .next,
               ),
             ),
             if (_urlsFields.length < KdbxKeyURLS.all.length)
@@ -433,6 +442,7 @@ class _EditAccountPageState extends State<EditAccountPage>
                 kdbxEntry: _kdbxEntry,
                 onDeleted: _entryFieldDelete,
                 onSaved: _entryFieldSaved,
+                textInputAction: .next,
               ),
             ),
             _buildAddFieldWidget(label: t.add_field, onPressed: _addEntryField),
@@ -597,12 +607,14 @@ class EntryField extends StatefulWidget {
     required this.kdbxEntry,
     this.onDeleted,
     required this.onSaved,
+    this.textInputAction,
   });
 
   final String kdbxKey;
   final EntryData kdbxEntry;
   final OnEntryFidleDeleted? onDeleted;
   final OnEntryFieldSaved onSaved;
+  final TextInputAction? textInputAction;
 
   @override
   State<EntryField> createState() => _EntryFieldState();
@@ -850,6 +862,7 @@ class _EntryFieldState extends State<EntryField> {
         return EntryTitleFormField(
           initialValue: initialValue,
           label: widget.kdbxKey.fromKdbxKeyToI18n(context),
+          textInputAction: widget.textInputAction,
           kdbxIcon: KdbxIconWidgetData(
             icon: widget.kdbxEntry.icon ?? KdbxIconType.Key.toKdbxIcon(),
           ),
@@ -880,6 +893,7 @@ class _EntryFieldState extends State<EntryField> {
               menuHeight: 150,
               enableFilter: true,
               requestFocusOnTap: true,
+              textInputAction: widget.textInputAction,
             );
           },
         );
@@ -888,6 +902,7 @@ class _EntryFieldState extends State<EntryField> {
           initialValue: initialValue,
           label: widget.kdbxKey.fromKdbxKeyToI18n(context),
           trailingIcon: const Icon(Icons.create),
+          textInputAction: widget.textInputAction,
           onTrailingTap: () async {
             final password = await context.router.push(
               GenPasswordRoute(popPassword: true),
@@ -922,6 +937,7 @@ class _EntryFieldState extends State<EntryField> {
               onSaved: _kdbxTextFieldSaved,
               onChanged: _onChanged,
               validator: validator,
+              textInputAction: widget.textInputAction,
             );
           },
         );
@@ -1093,6 +1109,7 @@ class _EntryFieldState extends State<EntryField> {
           onSaved: _kdbxTextFieldSaved,
           onChanged: _onChanged,
           contextMenuBuilder: _contextMenuBuilder,
+          textInputAction: widget.textInputAction,
         );
       default:
         return EntryTextFormField(
@@ -1101,6 +1118,7 @@ class _EntryFieldState extends State<EntryField> {
           onSaved: _kdbxTextFieldSaved,
           onChanged: _onChanged,
           contextMenuBuilder: _contextMenuBuilder,
+          textInputAction: widget.textInputAction,
         );
     }
   }

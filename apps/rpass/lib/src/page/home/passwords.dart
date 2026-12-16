@@ -78,15 +78,15 @@ class _PasswordsPageState extends State<PasswordsPage>
   void initState() {
     Store.kdbx.addListener(this);
     _searchController.addListener(_searchAccounts);
-    _searchAccounts();
+    _searchAccounts().then((_) {
+      if (Store.settings.startFocusSreach && _totalEntry.length > 3) {
+        Future.delayed(Duration(milliseconds: 150)).then((_) {
+          _searchFocusNode.requestFocus();
+        });
+      }
+    });
 
     super.initState();
-
-    if (Store.settings.startFocusSreach) {
-      Future.delayed(Duration(milliseconds: 300)).then((_) {
-        _searchFocusNode.requestFocus();
-      });
-    }
   }
 
   @override
@@ -157,7 +157,7 @@ class _PasswordsPageState extends State<PasswordsPage>
     _searchAccounts();
   }
 
-  void _searchAccounts() async {
+  Future<void> _searchAccounts() async {
     _totalEntry.clear();
     final kdbx = Store.kdbx.kdbx!;
 
@@ -395,6 +395,8 @@ class _AppBarTitleToSearchState extends State<_AppBarTitleToSearch> {
         focusNode: widget.focusNode,
         ignorePointers: !_hasFocus && widget.controller.text.isEmpty,
         style: Theme.of(context).textTheme.bodySmall,
+        keyboardType: .text,
+        textInputAction: .search,
         decoration: InputDecoration(
           border: InputBorder.none,
           labelStyle: !_hasFocus

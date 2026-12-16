@@ -163,6 +163,7 @@ class _AuthRemoteFsState extends State<AuthRemoteFsPage> {
     return TextFormField(
       initialValue: field.value,
       onSaved: (value) => field.value = value ?? field.value,
+      textInputAction: .next,
       decoration: InputDecoration(
         labelText: field.description,
         border: const OutlineInputBorder(),
@@ -193,6 +194,7 @@ class _AuthRemoteFsState extends State<AuthRemoteFsPage> {
         _NumericalRangeFormatter(min: field.min, max: field.max),
       ],
       keyboardType: TextInputType.number,
+      textInputAction: .next,
       decoration: InputDecoration(
         labelText: field.description,
         border: const OutlineInputBorder(),
@@ -210,17 +212,20 @@ class _AuthRemoteFsState extends State<AuthRemoteFsPage> {
           initialValue: field.value,
           obscureText: obscureText,
           onChanged: (value) => widget.didChange((value, obscureText)),
+          textInputAction: .next,
           decoration: InputDecoration(
             labelText: field.description,
             border: const OutlineInputBorder(),
-            suffixIcon: IconButton(
-              onPressed: () {
-                widget.didChange((widget.value?.$1 ?? "", !obscureText));
-              },
-              icon: Icon(
-                obscureText
-                    ? Icons.remove_red_eye_outlined
-                    : Icons.visibility_off_outlined,
+            suffixIcon: ExcludeFocus(
+              child: IconButton(
+                onPressed: () {
+                  widget.didChange((widget.value?.$1 ?? "", !obscureText));
+                },
+                icon: Icon(
+                  obscureText
+                      ? Icons.remove_red_eye_outlined
+                      : Icons.visibility_off_outlined,
+                ),
               ),
             ),
           ),
@@ -241,6 +246,7 @@ class _AuthRemoteFsState extends State<AuthRemoteFsPage> {
           requestFocusOnTap: false,
           expandedInsets: const EdgeInsets.all(0),
           label: Text(field.description),
+          textInputAction: .next,
           dropdownMenuEntries: field.optionList
               .map((item) => DropdownMenuEntry(label: item, value: item))
               .toList(),

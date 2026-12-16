@@ -20,11 +20,13 @@ class EntryTitleFormField extends StatefulWidget {
     this.initialValue,
     required this.onSaved,
     this.onChanged,
+    this.textInputAction,
   });
 
   final String? label;
   final String? initialValue;
   final KdbxIconWidgetData kdbxIcon;
+  final TextInputAction? textInputAction;
 
   final FormFieldSetter<(String, KdbxIcon)> onSaved;
   final ValueChanged<String>? onChanged;
@@ -44,26 +46,29 @@ class _EntryTitleFormFieldState extends State<EntryTitleFormField> {
       key: _globalKey,
       initialValue: widget.initialValue,
       onChanged: widget.onChanged,
+      textInputAction: widget.textInputAction,
       onSaved: (value) {
         widget.onSaved((value!, _kdbxIcon.icon));
       },
       decoration: InputDecoration(
         labelText: widget.label,
         border: const OutlineInputBorder(),
-        prefixIcon: IconButton(
-          onPressed: () async {
-            final reslut = await context.router.push(SelectIconRoute());
-            if (reslut != null && reslut is KdbxIconWidgetData) {
-              setState(() {
-                _kdbxIcon = reslut;
-                // 使 textform 触发 from 的 onChange
-                _globalKey.currentState?.didChange(
-                  _globalKey.currentState?.value,
-                );
-              });
-            }
-          },
-          icon: KdbxIconWidget(kdbxIcon: _kdbxIcon, size: 18),
+        prefixIcon: ExcludeFocus(
+          child: IconButton(
+            onPressed: () async {
+              final reslut = await context.router.push(SelectIconRoute());
+              if (reslut != null && reslut is KdbxIconWidgetData) {
+                setState(() {
+                  _kdbxIcon = reslut;
+                  // 使 textform 触发 from 的 onChange
+                  _globalKey.currentState?.didChange(
+                    _globalKey.currentState?.value,
+                  );
+                });
+              }
+            },
+            icon: KdbxIconWidget(kdbxIcon: _kdbxIcon, size: 18),
+          ),
         ),
       ),
     );
@@ -83,6 +88,7 @@ class EntryTextFormField extends StatefulWidget {
     this.onChanged,
     this.validator,
     this.contextMenuBuilder = _defaultContextMenuBuilder,
+    this.textInputAction,
   });
 
   final String? label;
@@ -95,6 +101,8 @@ class EntryTextFormField extends StatefulWidget {
 
   final FormFieldValidator<String>? validator;
   final EditableTextContextMenuBuilder? contextMenuBuilder;
+
+  final TextInputAction? textInputAction;
 
   static Widget _defaultContextMenuBuilder(
     BuildContext context,
@@ -137,20 +145,23 @@ class _EntryTextFormFieldState extends State<EntryTextFormField> {
       onSaved: widget.onSaved,
       onChanged: widget.onChanged,
       contextMenuBuilder: widget.contextMenuBuilder,
+      textInputAction: widget.textInputAction,
       decoration: InputDecoration(
         labelText: widget.label,
         border: const OutlineInputBorder(),
         suffixIcon:
             (widget.trailingIcon != null && widget.onTrailingTap != null)
-            ? Padding(
-                padding: const EdgeInsets.all(4.0),
-                child: IconButton(
-                  onPressed: () async {
-                    _controller.text =
-                        await widget.onTrailingTap!() ?? _controller.text;
-                    widget.onChanged?.call(_controller.text);
-                  },
-                  icon: widget.trailingIcon!,
+            ? ExcludeFocus(
+                child: Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: IconButton(
+                    onPressed: () async {
+                      _controller.text =
+                          await widget.onTrailingTap!() ?? _controller.text;
+                      widget.onChanged?.call(_controller.text);
+                    },
+                    icon: widget.trailingIcon!,
+                  ),
                 ),
               )
             : null,
@@ -481,6 +492,7 @@ class DropdownMenuFormField2 extends FormField<String> {
     super.validator,
     bool enableFilter = false,
     bool? requestFocusOnTap,
+    TextInputAction? textInputAction,
   }) : super(
          builder: (FormFieldState<String> field) {
            final state = field as _DropdownMenuFormField2State;
@@ -494,6 +506,7 @@ class DropdownMenuFormField2 extends FormField<String> {
              controller: state.controller,
              initialSelection: initialValue,
              expandedInsets: expandedInsets,
+             textInputAction: textInputAction,
              requestFocusOnTap: requestFocusOnTap,
              dropdownMenuEntries: dropdownMenuEntries,
              onSelected: onSelected,

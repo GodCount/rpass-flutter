@@ -217,6 +217,7 @@ abstract class AuthorizedPageState<T extends AuthorizedPage> extends State<T> {
     final lanFill = LanFillInherited.of(context);
 
     final String subtitle;
+    bool isVerifyLoad = false;
     switch (authType) {
       case AuthorizedType.initial:
         subtitle = t.init_main_password;
@@ -224,6 +225,7 @@ abstract class AuthorizedPageState<T extends AuthorizedPage> extends State<T> {
       case AuthorizedType.verify_owner:
       case AuthorizedType.load:
         subtitle = t.verify_password;
+        isVerifyLoad = true;
         break;
       case AuthorizedType.modify_password:
         subtitle = t.modify_password;
@@ -287,11 +289,9 @@ abstract class AuthorizedPageState<T extends AuthorizedPage> extends State<T> {
                                 controller: passwordController,
                                 obscureText: _obscureText,
                                 readOnly: !isPassword,
-                                autofocus: true,
-                                textInputAction: TextInputAction.next,
-                                onEditingComplete:
-                                    authType == AuthorizedType.verify_owner ||
-                                        authType == AuthorizedType.load
+                                autofocus: isVerifyLoad && !biometric.enable,
+                                textInputAction: isVerifyLoad ? .go : .next,
+                                onEditingComplete: isVerifyLoad
                                     ? singleTrigger(_confirm)
                                     : null,
                                 decoration: InputDecoration(
@@ -307,16 +307,18 @@ abstract class AuthorizedPageState<T extends AuthorizedPage> extends State<T> {
                                       });
                                     },
                                   ),
-                                  suffixIcon: IconButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        _obscureText = !_obscureText;
-                                      });
-                                    },
-                                    icon: Icon(
-                                      _obscureText
-                                          ? Icons.remove_red_eye_outlined
-                                          : Icons.visibility_off_outlined,
+                                  suffixIcon: ExcludeFocus(
+                                    child: IconButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          _obscureText = !_obscureText;
+                                        });
+                                      },
+                                      icon: Icon(
+                                        _obscureText
+                                            ? Icons.remove_red_eye_outlined
+                                            : Icons.visibility_off_outlined,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -340,7 +342,7 @@ abstract class AuthorizedPageState<T extends AuthorizedPage> extends State<T> {
                               builder: (context, validator) {
                                 return TextFormField(
                                   validator: validator,
-                                  textInputAction: TextInputAction.done,
+                                  textInputAction: TextInputAction.go,
                                   controller: confirmController,
                                   obscureText: _obscureText,
                                   readOnly: !isPassword,
@@ -350,6 +352,7 @@ abstract class AuthorizedPageState<T extends AuthorizedPage> extends State<T> {
                                         : t.none_password,
                                     border: const OutlineInputBorder(),
                                   ),
+                                  onEditingComplete: singleTrigger(_confirm),
                                 );
                               },
                             ),

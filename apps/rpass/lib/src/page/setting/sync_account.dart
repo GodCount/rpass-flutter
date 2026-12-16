@@ -107,7 +107,7 @@ class _SyncAccountPageState extends State<SyncAccountPage>
         ListTile(
           title: Text("WebDAV"),
           trailing: Store.kdbx.syncController.config is WebDavConfig
-              ? const Icon(Icons.check)
+              ? const Icon(Icons.arrow_forward_rounded)
               : null,
           onTap: autoSavePop(.webdav),
         ),
@@ -115,7 +115,7 @@ class _SyncAccountPageState extends State<SyncAccountPage>
           ListTile(
             title: Text("Local"),
             trailing: Store.kdbx.syncController.config is LocalConfig
-                ? const Icon(Icons.check)
+                ? const Icon(Icons.arrow_forward_rounded)
                 : null,
             onTap: autoSavePop(.local),
           ),
