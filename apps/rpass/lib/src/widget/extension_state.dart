@@ -411,7 +411,7 @@ extension StatefulBottomSheet on State {
                 final data =
                     binary.value.data ??
                     await kdbxProvider.kdbx!.getAttachment(id: binary.value.id);
-                lanFill?.updateFile(title, data);
+                lanFill?.uploadFile(title, data);
               } catch (e, s) {
                 showError(e, s);
               }

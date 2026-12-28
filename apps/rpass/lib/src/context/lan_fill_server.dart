@@ -20,7 +20,7 @@ import '../widget/common.dart';
 import '../widget/extension_state.dart';
 
 typedef RequestRemoteAutofill = Future<void> Function(AutofillDto dto);
-typedef UpdateFile = Future<void> Function(String filename, Uint8List bytes);
+typedef UploadFile = Future<void> Function(String filename, Uint8List bytes);
 
 class LanFillInherited extends InheritedWidget {
   const LanFillInherited({
@@ -31,7 +31,7 @@ class LanFillInherited extends InheritedWidget {
     required this.openQrCodeDialog,
     required this.openQrCodeScanner,
     required this.requestRemoteAutofill,
-    required this.updateFile,
+    required this.uploadFile,
 
     required super.child,
   });
@@ -43,7 +43,7 @@ class LanFillInherited extends InheritedWidget {
   final ValueGetter<Future<void>> openQrCodeDialog;
   final ValueGetter<Future<void>> openQrCodeScanner;
   final RequestRemoteAutofill requestRemoteAutofill;
-  final UpdateFile updateFile;
+  final UploadFile uploadFile;
 
   static LanFillInherited? of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<LanFillInherited>();
@@ -214,7 +214,7 @@ class LanFillServerState extends State<LanFillServerProvider>
     }
   }
 
-  Future<void> updateFile(String filename, Uint8List bytes) async {
+  Future<void> uploadFile(String filename, Uint8List bytes) async {
     try {
       if (await _ping()) {
         await _cilent!.uploadFile(filename, bytes);
@@ -331,7 +331,7 @@ class LanFillServerState extends State<LanFillServerProvider>
       openQrCodeDialog: openQrCodeDialog,
       openQrCodeScanner: openQrCodeScanner,
       requestRemoteAutofill: requestRemoteAutofill,
-      updateFile: updateFile,
+      uploadFile: uploadFile,
       child: widget.child,
     );
   }
