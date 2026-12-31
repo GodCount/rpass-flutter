@@ -27,6 +27,7 @@ import 'chip_list.dart';
 import 'common.dart';
 import 'extension_state.dart';
 import 'kdbx_history_list.dart';
+import 'otp_settings_dialog.dart';
 
 export "context_menu.dart";
 
@@ -255,6 +256,10 @@ extension StatefulDialog on State {
       },
     );
     return result is Color ? result : null;
+  }
+
+  Future<String?> showOTPSettingsDialog([String? otp]) {
+    return OTPSettingsDialog.openDialog(context, otp: otp);
   }
 }
 

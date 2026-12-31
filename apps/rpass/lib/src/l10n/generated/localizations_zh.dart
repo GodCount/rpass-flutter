@@ -830,4 +830,31 @@ class MyLocalizationsZh extends MyLocalizations {
 
   @override
   String get autofill_debug => '开启自动填充调试模式, 显示解析到的字段信息';
+
+  @override
+  String get otp_settings => 'OTP 设置';
+
+  @override
+  String get otp_secret => '密钥';
+
+  @override
+  String get otp_type => '类型';
+
+  @override
+  String get otp_type_custom => '自定义';
+
+  @override
+  String get url => 'URL';
+
+  @override
+  String get hash_algorithm => '哈希算法';
+
+  @override
+  String get time_step => '时间步进';
+
+  @override
+  String get otp_digits => '数字位数';
+
+  @override
+  String get save_settings => '保存设置';
 }

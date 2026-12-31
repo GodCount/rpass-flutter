@@ -1681,6 +1681,60 @@ abstract class MyLocalizations {
   /// In zh, this message translates to:
   /// **'开启自动填充调试模式, 显示解析到的字段信息'**
   String get autofill_debug;
+
+  /// No description provided for @otp_settings.
+  ///
+  /// In zh, this message translates to:
+  /// **'OTP 设置'**
+  String get otp_settings;
+
+  /// No description provided for @otp_secret.
+  ///
+  /// In zh, this message translates to:
+  /// **'密钥'**
+  String get otp_secret;
+
+  /// No description provided for @otp_type.
+  ///
+  /// In zh, this message translates to:
+  /// **'类型'**
+  String get otp_type;
+
+  /// No description provided for @otp_type_custom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义'**
+  String get otp_type_custom;
+
+  /// No description provided for @url.
+  ///
+  /// In zh, this message translates to:
+  /// **'URL'**
+  String get url;
+
+  /// No description provided for @hash_algorithm.
+  ///
+  /// In zh, this message translates to:
+  /// **'哈希算法'**
+  String get hash_algorithm;
+
+  /// No description provided for @time_step.
+  ///
+  /// In zh, this message translates to:
+  /// **'时间步进'**
+  String get time_step;
+
+  /// No description provided for @otp_digits.
+  ///
+  /// In zh, this message translates to:
+  /// **'数字位数'**
+  String get otp_digits;
+
+  /// No description provided for @save_settings.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存设置'**
+  String get save_settings;
 }
 
 class _MyLocalizationsDelegate extends LocalizationsDelegate<MyLocalizations> {

@@ -14,7 +14,7 @@ part 'kdbx.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `credentials_empty`, `emit`, `enable_recyclebin`, `from`, `from`, `get`, `impl_action`, `io`, `merge`, `not_found`, `parse_uuid`, `summary`, `try_legacy_key`, `xml`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `SearchInputParse`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `drop`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `hash`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `drop`, `drop`, `drop`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `hash`, `zeroize`, `zeroize`
 // These functions are ignored (category: IgnoreBecauseOwnerTyShouldIgnore): `is_match`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Credentials>>
@@ -200,6 +200,58 @@ abstract class Kdbx implements RustOpaqueInterface {
     streams[kdbx] = stream ?? sink.stream.asBroadcastStream();
     return kdbx;
   }
+}
+
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Totp>>
+abstract class Totp implements RustOpaqueInterface {
+  TOTPAlgorithm get algorithm;
+
+  String code();
+
+  Totp copy({
+    String? secret,
+    String? label,
+    String? issuer,
+    int? period,
+    int? digits,
+    TOTPAlgorithm? algorithm,
+  });
+
+  int get digits;
+
+  String getSecret();
+
+  String? get issuer;
+
+  TOTPKind get kind;
+
+  String? get label;
+
+  factory Totp({
+    required String secret,
+    String? label,
+    String? issuer,
+    int? period,
+    int? digits,
+    TOTPAlgorithm? algorithm,
+  }) => RustLib.instance.api.crateApiKdbxTotpNew(
+    secret: secret,
+    label: label,
+    issuer: issuer,
+    period: period,
+    digits: digits,
+    algorithm: algorithm,
+  );
+
+  static Totp parse({required String value}) =>
+      RustLib.instance.api.crateApiKdbxTotpParse(value: value);
+
+  int get period;
+
+  String toUrl();
+
+  static Totp? tryParse({required String value}) =>
+      RustLib.instance.api.crateApiKdbxTotpTryParse(value: value);
 }
 
 enum Argon2Version { version10, version13 }
@@ -1233,6 +1285,10 @@ class Times {
           expires == other.expires &&
           usageCount == other.usageCount;
 }
+
+enum TOTPAlgorithm { sha1, sha256, sha512 }
+
+enum TOTPKind { rfc6238, custom }
 
 class UpdateMeta {
   String? databaseName;

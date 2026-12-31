@@ -3,7 +3,6 @@ import 'package:keepass_core/keepass_core.dart';
 
 import '../i18n.dart';
 import '../util/common.dart';
-import '../util/one_time_password.dart';
 
 export 'icons.dart';
 export 'common.dart';
@@ -123,7 +122,7 @@ extension KdbxEntryCommon on EntryData {
 
   String? getOTPCode() {
     final url = getField(KdbxKeyCommon.OTP)?.get();
-    return url != null ? AuthOneTimePassword.tryParse(url)?.codeString() : null;
+    return url != null ? Totp.tryParse(value: url)?.code() : null;
   }
 
   String copyBasicString() {
@@ -231,4 +230,11 @@ extension KdbxProgressI18n on KdbxProgress {
 
 extension FileTypeExt on FileType {
   bool get supportPreview => matcher == .image || matcher == .text;
+}
+
+extension TotpExt on Totp {
+  double percent() {
+    final period = this.period;
+    return ((DateTime.now().millisecondsSinceEpoch / 1000) % period) / period;
+  }
 }

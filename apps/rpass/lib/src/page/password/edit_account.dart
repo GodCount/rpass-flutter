@@ -10,7 +10,6 @@ import 'package:path/path.dart' as path;
 
 import '../../context/lan_fill_server.dart';
 import '../../store/index.dart';
-import '../../util/one_time_password.dart';
 import '../../util/random_password.dart';
 import '../../util/route.dart';
 import '../../widget/form.dart';
@@ -626,7 +625,7 @@ class _EntryFieldState extends State<EntryField> {
   List<String> _binaryKeys = [];
 
   String? _value;
-  AuthOneTimePassword? _otp;
+  Totp? _otp;
 
   late final List<DropdownMenuEntry<String>> _dropdownMenuEntries = Store
       .kdbx
@@ -655,7 +654,7 @@ class _EntryFieldState extends State<EntryField> {
   void parseOtp(String? value) {
     if (widget.kdbxKey == KdbxKeyCommon.OTP) {
       _otp = value != null && value.isNotEmpty
-          ? AuthOneTimePassword.tryParse(value)
+          ? Totp.tryParse(value: value)
           : null;
     }
   }
@@ -700,7 +699,7 @@ class _EntryFieldState extends State<EntryField> {
   }
 
   void onPressedLanFill() {
-    String? value = _otp != null ? _otp!.codeString() : _value;
+    String? value = _otp != null ? _otp!.code() : _value;
 
     if (value != null && value.isNotEmpty) {
       final lanFill = LanFillInherited.of(context)!;
@@ -725,9 +724,9 @@ class _EntryFieldState extends State<EntryField> {
 
     final isDefaultKey = KdbxKeyCommon.all.contains(widget.kdbxKey);
     final isCustomKey = widget.kdbxEntry.isCustomKey(widget.kdbxKey);
-    final isUrl = KdbxKeyURLS.all.contains(widget.kdbxKey);
+    final isMoreUrl = KdbxKeyURLS.all.contains(widget.kdbxKey);
 
-    final enabled = isDefaultKey || isCustomKey || isUrl;
+    final enabled = isDefaultKey || isCustomKey || isMoreUrl;
 
     return Slidable(
       groupTag: "0",
@@ -737,7 +736,7 @@ class _EntryFieldState extends State<EntryField> {
               motion: const ScrollMotion(),
               children: [
                 const SizedBox(width: 16),
-                if (_otp != null) OtpDownCount(authOneTimePassword: _otp!),
+                if (_otp != null) OtpDownCount(totp: _otp!),
                 SlidableAction(
                   icon: lanFill.serverClosed
                       ? Icons.cast_connected
@@ -751,11 +750,11 @@ class _EntryFieldState extends State<EntryField> {
               ],
             )
           : null,
-      endActionPane: isCustomKey || isUrl
+      endActionPane: isCustomKey || isMoreUrl
           ? ActionPane(
               motion: const ScrollMotion(),
               children: [
-                if (!isUrl)
+                if (!isMoreUrl)
                   SlidableAction(
                     icon: Icons.drive_file_rename_outline,
                     borderRadius: BorderRadius.circular(99),
@@ -787,7 +786,7 @@ class _EntryFieldState extends State<EntryField> {
         return (value) =>
             value != null &&
                 value.isNotEmpty &&
-                AuthOneTimePassword.tryParse(value) == null
+                Totp.tryParse(value: value) == null
             ? t.otp_format_error
             : null;
       default:
