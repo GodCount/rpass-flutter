@@ -109,7 +109,7 @@ class _PasswordsPageState extends State<PasswordsPage>
     if (templatesGroup == null) return;
 
     try {
-      final templates = await Store.kdbx.kdbx!.getEntrys(
+      final templates = await Store.kdbx.kdbx!.getEntries(
         groupId: templatesGroup,
       );
 
@@ -161,7 +161,7 @@ class _PasswordsPageState extends State<PasswordsPage>
     _totalEntry.clear();
     final kdbx = Store.kdbx.kdbx!;
 
-    _totalEntry.addAll(await kdbx.getEntrys(sreach: _searchController.text));
+    _totalEntry.addAll(await kdbx.getEntries(sreach: _searchController.text));
     setState(() {});
   }
 

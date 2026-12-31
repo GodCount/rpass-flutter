@@ -1030,7 +1030,7 @@ class _EntryFieldState extends State<EntryField> {
             _binaryKeys = list.map((item) => item.value.name).toList();
           },
           onChipTap: (item) {
-            showBinaryAction(item, [item.value]);
+            showBinaryAction(attachment: item.value, attachments: [item.value]);
             return false;
           },
           onAddChipTap: (list) async {

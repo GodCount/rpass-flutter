@@ -117,7 +117,7 @@ class _KdbxExamplePageState extends State<KdbxExamplePage> {
 
     final (summary, meta, groups) = await db.summary();
 
-    final entries = await db.getEntrys(
+    final entries = await db.getEntries(
       sreach: search.isEmpty ? null : search,
       groupId: _selectedGroupId,
       ignoreGroupConfig: !viewingAll,

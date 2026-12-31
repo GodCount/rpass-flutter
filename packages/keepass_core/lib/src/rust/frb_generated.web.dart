@@ -215,6 +215,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GroupData dco_decode_box_autoadd_group_data(dynamic raw);
 
   @protected
+  int dco_decode_box_autoadd_i_32(dynamic raw);
+
+  @protected
   InnerCipherConfig dco_decode_box_autoadd_inner_cipher_config(dynamic raw);
 
   @protected
@@ -280,6 +283,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   EntryData dco_decode_entry_data(dynamic raw);
 
   @protected
+  double dco_decode_f_32(dynamic raw);
+
+  @protected
   FieldSummary dco_decode_field_summary(dynamic raw);
 
   @protected
@@ -328,6 +334,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KdbxProgress dco_decode_kdbx_progress(dynamic raw);
 
   @protected
+  KdbxStatistics dco_decode_kdbx_statistics(dynamic raw);
+
+  @protected
   KdfConfig dco_decode_kdf_config(dynamic raw);
 
   @protected
@@ -357,6 +366,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<KdbxAction> dco_decode_list_kdbx_action(dynamic raw);
 
   @protected
+  List<List<String>> dco_decode_list_list_String(dynamic raw);
+
+  @protected
   List<MergeEvent> dco_decode_list_merge_event(dynamic raw);
 
   @protected
@@ -364,6 +376,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<(Attachment, List<(String, int?)>)>
+  dco_decode_list_record_attachment_list_record_string_opt_box_autoadd_u_32(
+    dynamic raw,
+  );
+
+  @protected
+  List<(EntryData, int?)>
+  dco_decode_list_record_entry_data_opt_box_autoadd_i_32(dynamic raw);
 
   @protected
   List<(String, FieldValue)> dco_decode_list_record_string_field_value(
@@ -376,8 +398,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<(String, List<(String, int?)>)>
+  dco_decode_list_record_string_list_record_string_opt_box_autoadd_u_32(
+    dynamic raw,
+  );
+
+  @protected
   List<(String, CustomDataValue?)>
   dco_decode_list_record_string_opt_box_autoadd_custom_data_value(dynamic raw);
+
+  @protected
+  List<(String, int?)> dco_decode_list_record_string_opt_box_autoadd_i_32(
+    dynamic raw,
+  );
+
+  @protected
+  List<(String, int?)> dco_decode_list_record_string_opt_box_autoadd_u_32(
+    dynamic raw,
+  );
 
   @protected
   List<(String, String?)> dco_decode_list_record_string_opt_string(dynamic raw);
@@ -451,6 +489,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileType? dco_decode_opt_box_autoadd_file_type(dynamic raw);
 
   @protected
+  int? dco_decode_opt_box_autoadd_i_32(dynamic raw);
+
+  @protected
   InnerCipherConfig? dco_decode_opt_box_autoadd_inner_cipher_config(
     dynamic raw,
   );
@@ -492,10 +533,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<String>? dco_decode_opt_list_String(dynamic raw);
+
+  @protected
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
 
   @protected
   OuterCipherConfig dco_decode_outer_cipher_config(dynamic raw);
+
+  @protected
+  PasswordCharacterSet dco_decode_password_character_set(dynamic raw);
+
+  @protected
+  (Attachment, List<(String, int?)>)
+  dco_decode_record_attachment_list_record_string_opt_box_autoadd_u_32(
+    dynamic raw,
+  );
+
+  @protected
+  (EntryData, int?) dco_decode_record_entry_data_opt_box_autoadd_i_32(
+    dynamic raw,
+  );
 
   @protected
   (EntryData, String) dco_decode_record_entry_data_string(dynamic raw);
@@ -520,8 +578,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  (String, List<(String, int?)>)
+  dco_decode_record_string_list_record_string_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
   (String, CustomDataValue?)
   dco_decode_record_string_opt_box_autoadd_custom_data_value(dynamic raw);
+
+  @protected
+  (String, int?) dco_decode_record_string_opt_box_autoadd_i_32(dynamic raw);
+
+  @protected
+  (String, int?) dco_decode_record_string_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
   (String, String?) dco_decode_record_string_opt_string(dynamic raw);
@@ -756,6 +824,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GroupData sse_decode_box_autoadd_group_data(SseDeserializer deserializer);
 
   @protected
+  int sse_decode_box_autoadd_i_32(SseDeserializer deserializer);
+
+  @protected
   InnerCipherConfig sse_decode_box_autoadd_inner_cipher_config(
     SseDeserializer deserializer,
   );
@@ -829,6 +900,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   EntryData sse_decode_entry_data(SseDeserializer deserializer);
 
   @protected
+  double sse_decode_f_32(SseDeserializer deserializer);
+
+  @protected
   FieldSummary sse_decode_field_summary(SseDeserializer deserializer);
 
   @protected
@@ -879,6 +953,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KdbxProgress sse_decode_kdbx_progress(SseDeserializer deserializer);
 
   @protected
+  KdbxStatistics sse_decode_kdbx_statistics(SseDeserializer deserializer);
+
+  @protected
   KdfConfig sse_decode_kdf_config(SseDeserializer deserializer);
 
   @protected
@@ -912,6 +989,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<KdbxAction> sse_decode_list_kdbx_action(SseDeserializer deserializer);
 
   @protected
+  List<List<String>> sse_decode_list_list_String(SseDeserializer deserializer);
+
+  @protected
   List<MergeEvent> sse_decode_list_merge_event(SseDeserializer deserializer);
 
   @protected
@@ -919,6 +999,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<(Attachment, List<(String, int?)>)>
+  sse_decode_list_record_attachment_list_record_string_opt_box_autoadd_u_32(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<(EntryData, int?)>
+  sse_decode_list_record_entry_data_opt_box_autoadd_i_32(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<(String, FieldValue)> sse_decode_list_record_string_field_value(
@@ -931,8 +1023,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<(String, List<(String, int?)>)>
+  sse_decode_list_record_string_list_record_string_opt_box_autoadd_u_32(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<(String, CustomDataValue?)>
   sse_decode_list_record_string_opt_box_autoadd_custom_data_value(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<(String, int?)> sse_decode_list_record_string_opt_box_autoadd_i_32(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<(String, int?)> sse_decode_list_record_string_opt_box_autoadd_u_32(
     SseDeserializer deserializer,
   );
 
@@ -1024,6 +1132,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileType? sse_decode_opt_box_autoadd_file_type(SseDeserializer deserializer);
 
   @protected
+  int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer);
+
+  @protected
   InnerCipherConfig? sse_decode_opt_box_autoadd_inner_cipher_config(
     SseDeserializer deserializer,
   );
@@ -1071,10 +1182,29 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
+
+  @protected
   Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
   OuterCipherConfig sse_decode_outer_cipher_config(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PasswordCharacterSet sse_decode_password_character_set(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  (Attachment, List<(String, int?)>)
+  sse_decode_record_attachment_list_record_string_opt_box_autoadd_u_32(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  (EntryData, int?) sse_decode_record_entry_data_opt_box_autoadd_i_32(
     SseDeserializer deserializer,
   );
 
@@ -1109,8 +1239,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  (String, List<(String, int?)>)
+  sse_decode_record_string_list_record_string_opt_box_autoadd_u_32(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   (String, CustomDataValue?)
   sse_decode_record_string_opt_box_autoadd_custom_data_value(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  (String, int?) sse_decode_record_string_opt_box_autoadd_i_32(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  (String, int?) sse_decode_record_string_opt_box_autoadd_u_32(
     SseDeserializer deserializer,
   );
 
@@ -1406,6 +1552,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_i_32(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_inner_cipher_config(
     InnerCipherConfig self,
     SseSerializer serializer,
@@ -1514,6 +1663,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_entry_data(EntryData self, SseSerializer serializer);
 
   @protected
+  void sse_encode_f_32(double self, SseSerializer serializer);
+
+  @protected
   void sse_encode_field_summary(FieldSummary self, SseSerializer serializer);
 
   @protected
@@ -1565,6 +1717,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_kdbx_progress(KdbxProgress self, SseSerializer serializer);
 
   @protected
+  void sse_encode_kdbx_statistics(
+    KdbxStatistics self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_kdf_config(KdfConfig self, SseSerializer serializer);
 
   @protected
@@ -1613,6 +1771,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_list_String(
+    List<List<String>> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_merge_event(
     List<MergeEvent> self,
     SseSerializer serializer,
@@ -1624,6 +1788,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_list_record_attachment_list_record_string_opt_box_autoadd_u_32(
+    List<(Attachment, List<(String, int?)>)> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_record_entry_data_opt_box_autoadd_i_32(
+    List<(EntryData, int?)> self,
     SseSerializer serializer,
   );
 
@@ -1640,8 +1817,26 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_record_string_list_record_string_opt_box_autoadd_u_32(
+    List<(String, List<(String, int?)>)> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_record_string_opt_box_autoadd_custom_data_value(
     List<(String, CustomDataValue?)> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_record_string_opt_box_autoadd_i_32(
+    List<(String, int?)> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_record_string_opt_box_autoadd_u_32(
+    List<(String, int?)> self,
     SseSerializer serializer,
   );
 
@@ -1758,6 +1953,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_inner_cipher_config(
     InnerCipherConfig? self,
     SseSerializer serializer,
@@ -1818,6 +2016,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_list_prim_u_8_strict(
     Uint8List? self,
     SseSerializer serializer,
@@ -1826,6 +2027,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_outer_cipher_config(
     OuterCipherConfig self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_password_character_set(
+    PasswordCharacterSet self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_record_attachment_list_record_string_opt_box_autoadd_u_32(
+    (Attachment, List<(String, int?)>) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_record_entry_data_opt_box_autoadd_i_32(
+    (EntryData, int?) self,
     SseSerializer serializer,
   );
 
@@ -1863,8 +2082,26 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_record_string_list_record_string_opt_box_autoadd_u_32(
+    (String, List<(String, int?)>) self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_record_string_opt_box_autoadd_custom_data_value(
     (String, CustomDataValue?) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_record_string_opt_box_autoadd_i_32(
+    (String, int?) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_record_string_opt_box_autoadd_u_32(
+    (String, int?) self,
     SseSerializer serializer,
   );
 

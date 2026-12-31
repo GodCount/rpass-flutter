@@ -112,7 +112,7 @@ class _ManageGroupEntryPageState extends State<ManageGroupEntryPage>
     try {
       _totalEntry.clear();
       _totalEntry.addAll(
-        await Store.kdbx.kdbx!.getEntrys(
+        await Store.kdbx.kdbx!.getEntries(
           sreach: _searchController.text,
           groupId: widget.id,
           ignoreGroupConfig: true,
@@ -136,26 +136,26 @@ class _ManageGroupEntryPageState extends State<ManageGroupEntryPage>
     setState(() {});
   }
 
-  void _delete(List<EntryData> kdbxEntrys) async {
+  void _delete(List<EntryData> kdbxEntries) async {
     final t = I18n.of(context)!;
     if (await showConfirmDialog(title: t.delete, message: t.is_move_recycle)) {
       kdbxAction(
-        KdbxAction.move2Trash(kdbxEntrys.map((item) => item.id).toList()),
+        KdbxAction.move2Trash(kdbxEntries.map((item) => item.id).toList()),
       );
-      kdbxEntrys.clear();
+      kdbxEntries.clear();
     }
   }
 
-  void _move(List<EntryData> kdbxEntrys) async {
+  void _move(List<EntryData> kdbxEntries) async {
     final groupData = await showGroupSelectorDialog(groupId: widget.id);
     if (groupData != null) {
       await kdbxAction(
         KdbxAction.move2Group(
-          from: kdbxEntrys.map((item) => item.id).toList(),
+          from: kdbxEntries.map((item) => item.id).toList(),
           to: groupData.id,
         ),
       );
-      kdbxEntrys.clear();
+      kdbxEntries.clear();
     }
   }
 

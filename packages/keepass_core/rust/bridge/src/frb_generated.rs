@@ -41,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.14.0-beta.2";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 602464289;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -585188130;
 
 // Section: executor
 
@@ -1123,6 +1123,120 @@ fn wire__crate__api__kdbx__Kdbx_get_custom_data_impl(
         },
     )
 }
+fn wire__crate__api__kdbx__Kdbx_get_entries_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "Kdbx_get_entries",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Kdbx>,
+            >>::sse_decode(&mut deserializer);
+            let api_sreach = <Option<String>>::sse_decode(&mut deserializer);
+            let api_group_id = <Option<String>>::sse_decode(&mut deserializer);
+            let api_ignore_group_config = <Option<bool>>::sse_decode(&mut deserializer);
+            let api_include_recycle = <Option<bool>>::sse_decode(&mut deserializer);
+            let api_case_sensitive = <Option<bool>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::kdbx::KdbxError>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::kdbx::Kdbx::get_entries(
+                        &*api_that_guard,
+                        api_sreach,
+                        api_group_id,
+                        api_ignore_group_config,
+                        api_include_recycle,
+                        api_case_sensitive,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__kdbx__Kdbx_get_entries_by_uuid_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "Kdbx_get_entries_by_uuid",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Kdbx>,
+            >>::sse_decode(&mut deserializer);
+            let api_entries = <Vec<(String, Option<i32>)>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = Ok::<_, ()>(crate::api::kdbx::Kdbx::get_entries_by_uuid(
+                        &*api_that_guard,
+                        api_entries,
+                    ))?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__kdbx__Kdbx_get_entry_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1223,67 +1337,6 @@ fn wire__crate__api__kdbx__Kdbx_get_entry_historys_impl(
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok =
                         crate::api::kdbx::Kdbx::get_entry_historys(&*api_that_guard, api_id)?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__kdbx__Kdbx_get_entrys_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "Kdbx_get_entrys",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Kdbx>,
-            >>::sse_decode(&mut deserializer);
-            let api_sreach = <Option<String>>::sse_decode(&mut deserializer);
-            let api_group_id = <Option<String>>::sse_decode(&mut deserializer);
-            let api_ignore_group_config = <Option<bool>>::sse_decode(&mut deserializer);
-            let api_include_recycle = <Option<bool>>::sse_decode(&mut deserializer);
-            let api_case_sensitive = <Option<bool>>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::api::kdbx::KdbxError>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = crate::api::kdbx::Kdbx::get_entrys(
-                        &*api_that_guard,
-                        api_sreach,
-                        api_group_id,
-                        api_ignore_group_config,
-                        api_include_recycle,
-                        api_case_sensitive,
-                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1534,6 +1587,56 @@ fn wire__crate__api__kdbx__Kdbx_get_recycle_items_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = crate::api::kdbx::Kdbx::get_recycle_items(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__kdbx__Kdbx_get_statistics_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "Kdbx_get_statistics",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Kdbx>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        Ok::<_, ()>(crate::api::kdbx::Kdbx::get_statistics(&*api_that_guard))?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -2184,6 +2287,38 @@ fn wire__crate__api__kdbx__Kdbx_verify_credentials_impl(
         },
     )
 }
+fn wire__crate__api__kdbx__attachment_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "attachment_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::kdbx::Attachment::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__kdbx__attachment_get_file_type_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2535,6 +2670,38 @@ fn wire__crate__api__init_app_impl(
         },
     )
 }
+fn wire__crate__api__kdbx__kdbx_statistics_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "kdbx_statistics_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::kdbx::KdbxStatistics::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__kdbx__kdf_config_benchmark_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2569,6 +2736,78 @@ fn wire__crate__api__kdbx__kdf_config_benchmark_impl(
                     std::result::Result::Ok(output_ok)
                 })())
             }
+        },
+    )
+}
+fn wire__crate__api__kdbx__password_character_set_password_entropy_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "password_character_set_password_entropy",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_password = <String>::sse_decode(&mut deserializer);
+            let api_char_set = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok =
+                    Ok::<_, ()>(crate::api::kdbx::PasswordCharacterSet::password_entropy(
+                        api_password,
+                        api_char_set,
+                    ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__kdbx__password_character_set_random_password_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "password_character_set_random_password",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_length = <usize>::sse_decode(&mut deserializer);
+            let api_char_set = <Option<Vec<String>>>::sse_decode(&mut deserializer);
+            let api_each_set_include_one = <Option<bool>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok =
+                    Ok::<_, ()>(crate::api::kdbx::PasswordCharacterSet::random_password(
+                        api_length,
+                        api_char_set,
+                        api_each_set_include_one,
+                    ))?;
+                std::result::Result::Ok(output_ok)
+            })())
         },
     )
 }
@@ -3139,6 +3378,13 @@ impl SseDecode for crate::api::kdbx::EntryData {
     }
 }
 
+impl SseDecode for f32 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_f32::<NativeEndian>().unwrap()
+    }
+}
+
 impl SseDecode for crate::api::kdbx::FieldSummary {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3609,6 +3855,32 @@ impl SseDecode for crate::api::kdbx::KdbxProgress {
     }
 }
 
+impl SseDecode for crate::api::kdbx::KdbxStatistics {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_attachments =
+            <Vec<(crate::api::kdbx::Attachment, Vec<(String, Option<u32>)>)>>::sse_decode(
+                deserializer,
+            );
+        let mut var_customIcons =
+            <Vec<(String, Vec<(String, Option<u32>)>)>>::sse_decode(deserializer);
+        let mut var_expiredEntries = <Vec<String>>::sse_decode(deserializer);
+        let mut var_otpEntries = <Vec<String>>::sse_decode(deserializer);
+        let mut var_reusedPasswordEntries = <Vec<Vec<String>>>::sse_decode(deserializer);
+        let mut var_shortPasswordEntries = <Vec<String>>::sse_decode(deserializer);
+        let mut var_weakPasswordEntries = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::kdbx::KdbxStatistics {
+            attachments: var_attachments,
+            custom_icons: var_customIcons,
+            expired_entries: var_expiredEntries,
+            otp_entries: var_otpEntries,
+            reused_password_entries: var_reusedPasswordEntries,
+            short_password_entries: var_shortPasswordEntries,
+            weak_password_entries: var_weakPasswordEntries,
+        };
+    }
+}
+
 impl SseDecode for crate::api::kdbx::KdfConfig {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3751,6 +4023,18 @@ impl SseDecode for Vec<crate::api::kdbx::KdbxAction> {
     }
 }
 
+impl SseDecode for Vec<Vec<String>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<Vec<String>>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::kdbx::MergeEvent> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3770,6 +4054,36 @@ impl SseDecode for Vec<u8> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<u8>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<(crate::api::kdbx::Attachment, Vec<(String, Option<u32>)>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(
+                <(crate::api::kdbx::Attachment, Vec<(String, Option<u32>)>)>::sse_decode(
+                    deserializer,
+                ),
+            );
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<(crate::api::kdbx::EntryData, Option<i32>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<(crate::api::kdbx::EntryData, Option<i32>)>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -3801,6 +4115,20 @@ impl SseDecode for Vec<(String, Vec<u8>)> {
     }
 }
 
+impl SseDecode for Vec<(String, Vec<(String, Option<u32>)>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<(String, Vec<(String, Option<u32>)>)>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<(String, Option<crate::api::kdbx::CustomDataValue>)> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3810,6 +4138,30 @@ impl SseDecode for Vec<(String, Option<crate::api::kdbx::CustomDataValue>)> {
             ans_.push(
                 <(String, Option<crate::api::kdbx::CustomDataValue>)>::sse_decode(deserializer),
             );
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<(String, Option<i32>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<(String, Option<i32>)>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<(String, Option<u32>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<(String, Option<u32>)>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -4213,6 +4565,17 @@ impl SseDecode for Option<crate::api::kdbx::FileType> {
     }
 }
 
+impl SseDecode for Option<i32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<i32>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::kdbx::InnerCipherConfig> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4344,6 +4707,17 @@ impl SseDecode for Option<Vec<std::collections::HashMap<String, Option<String>>>
     }
 }
 
+impl SseDecode for Option<Vec<String>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Vec<String>>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<Vec<u8>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4365,6 +4739,31 @@ impl SseDecode for crate::api::kdbx::OuterCipherConfig {
             2 => crate::api::kdbx::OuterCipherConfig::ChaCha20,
             _ => unreachable!("Invalid variant for OuterCipherConfig: {}", inner),
         };
+    }
+}
+
+impl SseDecode for crate::api::kdbx::PasswordCharacterSet {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        return crate::api::kdbx::PasswordCharacterSet {};
+    }
+}
+
+impl SseDecode for (crate::api::kdbx::Attachment, Vec<(String, Option<u32>)>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field0 = <crate::api::kdbx::Attachment>::sse_decode(deserializer);
+        let mut var_field1 = <Vec<(String, Option<u32>)>>::sse_decode(deserializer);
+        return (var_field0, var_field1);
+    }
+}
+
+impl SseDecode for (crate::api::kdbx::EntryData, Option<i32>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field0 = <crate::api::kdbx::EntryData>::sse_decode(deserializer);
+        let mut var_field1 = <Option<i32>>::sse_decode(deserializer);
+        return (var_field0, var_field1);
     }
 }
 
@@ -4434,11 +4833,38 @@ impl SseDecode for (String, Vec<u8>) {
     }
 }
 
+impl SseDecode for (String, Vec<(String, Option<u32>)>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field0 = <String>::sse_decode(deserializer);
+        let mut var_field1 = <Vec<(String, Option<u32>)>>::sse_decode(deserializer);
+        return (var_field0, var_field1);
+    }
+}
+
 impl SseDecode for (String, Option<crate::api::kdbx::CustomDataValue>) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_field0 = <String>::sse_decode(deserializer);
         let mut var_field1 = <Option<crate::api::kdbx::CustomDataValue>>::sse_decode(deserializer);
+        return (var_field0, var_field1);
+    }
+}
+
+impl SseDecode for (String, Option<i32>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field0 = <String>::sse_decode(deserializer);
+        let mut var_field1 = <Option<i32>>::sse_decode(deserializer);
+        return (var_field0, var_field1);
+    }
+}
+
+impl SseDecode for (String, Option<u32>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field0 = <String>::sse_decode(deserializer);
+        let mut var_field1 = <Option<u32>>::sse_decode(deserializer);
         return (var_field0, var_field1);
     }
 }
@@ -4634,43 +5060,51 @@ fn pde_ffi_dispatcher_primary_impl(
         ),
         22 => wire__crate__api__kdbx__Kdbx_get_config_impl(port, ptr, rust_vec_len, data_len),
         23 => wire__crate__api__kdbx__Kdbx_get_custom_data_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__kdbx__Kdbx_get_entry_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__kdbx__Kdbx_get_entries_impl(port, ptr, rust_vec_len, data_len),
         25 => {
+            wire__crate__api__kdbx__Kdbx_get_entries_by_uuid_impl(port, ptr, rust_vec_len, data_len)
+        }
+        26 => wire__crate__api__kdbx__Kdbx_get_entry_impl(port, ptr, rust_vec_len, data_len),
+        27 => {
             wire__crate__api__kdbx__Kdbx_get_entry_historys_impl(port, ptr, rust_vec_len, data_len)
         }
-        26 => wire__crate__api__kdbx__Kdbx_get_entrys_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__kdbx__Kdbx_get_group_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__kdbx__Kdbx_get_groups_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__kdbx__Kdbx_get_meta_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__kdbx__Kdbx_get_public_custom_data_impl(
+        28 => wire__crate__api__kdbx__Kdbx_get_group_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__kdbx__Kdbx_get_groups_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__kdbx__Kdbx_get_meta_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__kdbx__Kdbx_get_public_custom_data_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => {
+        32 => {
             wire__crate__api__kdbx__Kdbx_get_recycle_items_impl(port, ptr, rust_vec_len, data_len)
         }
-        32 => wire__crate__api__kdbx__Kdbx_get_update_meta_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__kdbx__Kdbx_merge_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__kdbx__Kdbx_modify_password_impl(port, ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__kdbx__Kdbx_open_impl(port, ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__kdbx__Kdbx_open_bytes_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__kdbx__Kdbx_save_impl(port, ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__kdbx__Kdbx_save_file_impl(port, ptr, rust_vec_len, data_len),
-        41 => wire__crate__api__kdbx__Kdbx_set_filepath_impl(port, ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__kdbx__Kdbx_summary_impl(port, ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__kdbx__Kdbx_to_xml_impl(port, ptr, rust_vec_len, data_len),
-        44 => {
+        33 => wire__crate__api__kdbx__Kdbx_get_statistics_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__kdbx__Kdbx_get_update_meta_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__kdbx__Kdbx_merge_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__kdbx__Kdbx_modify_password_impl(port, ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__kdbx__Kdbx_open_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__kdbx__Kdbx_open_bytes_impl(port, ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__kdbx__Kdbx_save_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__kdbx__Kdbx_save_file_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__kdbx__Kdbx_set_filepath_impl(port, ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__kdbx__Kdbx_summary_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__kdbx__Kdbx_to_xml_impl(port, ptr, rust_vec_len, data_len),
+        46 => {
             wire__crate__api__kdbx__Kdbx_verify_credentials_impl(port, ptr, rust_vec_len, data_len)
         }
-        45 => {
+        47 => wire__crate__api__kdbx__attachment_default_impl(port, ptr, rust_vec_len, data_len),
+        48 => {
             wire__crate__api__kdbx__attachment_get_file_type_impl(port, ptr, rust_vec_len, data_len)
         }
-        48 => wire__crate__api__kdbx__field_summary_default_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__frb_internal_init_logger_impl(port, ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__init_app_impl(port, ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__kdbx__kdf_config_benchmark_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__kdbx__field_summary_default_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__frb_internal_init_logger_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__init_app_impl(port, ptr, rust_vec_len, data_len),
+        59 => {
+            wire__crate__api__kdbx__kdbx_statistics_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        60 => wire__crate__api__kdbx__kdf_config_benchmark_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4702,19 +5136,29 @@ fn pde_ffi_dispatcher_sync_impl(
         14 => wire__crate__api__enigo__Enigo_text_impl(ptr, rust_vec_len, data_len),
         18 => wire__crate__api__kdbx__Kdbx_create_impl(ptr, rust_vec_len, data_len),
         21 => wire__crate__api__kdbx__Kdbx_get_composite_key_impl(ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__kdbx__Kdbx_new_entry_impl(ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__kdbx__Kdbx_new_group_impl(ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__kdbx__entry_data_clone_impl(ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__kdbx__entry_data_new_impl(ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__kdbx__field_value_new_impl(ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__frb_internal_dispose_logger_impl(ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__frb_internal_logging_max_level_impl(ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__frb_internal_logging_setup_dart_logging_output_impl(
+        37 => wire__crate__api__kdbx__Kdbx_new_entry_impl(ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__kdbx__Kdbx_new_group_impl(ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__kdbx__entry_data_clone_impl(ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__kdbx__entry_data_new_impl(ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__kdbx__field_value_new_impl(ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__frb_internal_dispose_logger_impl(ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__frb_internal_logging_max_level_impl(ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__frb_internal_logging_setup_dart_logging_output_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        54 => wire__crate__api__kdbx__group_data_new_impl(ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__kdbx__group_data_new_impl(ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__kdbx__password_character_set_password_entropy_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        62 => wire__crate__api__kdbx__password_character_set_random_password_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         _ => unreachable!(),
     }
 }
@@ -5559,6 +6003,32 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::kdbx::KdbxProgress>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::kdbx::KdbxStatistics {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.attachments.into_into_dart().into_dart(),
+            self.custom_icons.into_into_dart().into_dart(),
+            self.expired_entries.into_into_dart().into_dart(),
+            self.otp_entries.into_into_dart().into_dart(),
+            self.reused_password_entries.into_into_dart().into_dart(),
+            self.short_password_entries.into_into_dart().into_dart(),
+            self.weak_password_entries.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::kdbx::KdbxStatistics
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::kdbx::KdbxStatistics>
+    for crate::api::kdbx::KdbxStatistics
+{
+    fn into_into_dart(self) -> crate::api::kdbx::KdbxStatistics {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::kdbx::KdfConfig {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -5852,6 +6322,23 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::kdbx::OuterCipherC
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::kdbx::OuterCipherConfig> {
         self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::kdbx::PasswordCharacterSet {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        Vec::<u8>::new().into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::kdbx::PasswordCharacterSet
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::kdbx::PasswordCharacterSet>
+    for crate::api::kdbx::PasswordCharacterSet
+{
+    fn into_into_dart(self) -> crate::api::kdbx::PasswordCharacterSet {
+        self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -6352,6 +6839,13 @@ impl SseEncode for crate::api::kdbx::EntryData {
     }
 }
 
+impl SseEncode for f32 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_f32::<NativeEndian>(self).unwrap();
+    }
+}
+
 impl SseEncode for crate::api::kdbx::FieldSummary {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -6710,6 +7204,22 @@ impl SseEncode for crate::api::kdbx::KdbxProgress {
     }
 }
 
+impl SseEncode for crate::api::kdbx::KdbxStatistics {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<(crate::api::kdbx::Attachment, Vec<(String, Option<u32>)>)>>::sse_encode(
+            self.attachments,
+            serializer,
+        );
+        <Vec<(String, Vec<(String, Option<u32>)>)>>::sse_encode(self.custom_icons, serializer);
+        <Vec<String>>::sse_encode(self.expired_entries, serializer);
+        <Vec<String>>::sse_encode(self.otp_entries, serializer);
+        <Vec<Vec<String>>>::sse_encode(self.reused_password_entries, serializer);
+        <Vec<String>>::sse_encode(self.short_password_entries, serializer);
+        <Vec<String>>::sse_encode(self.weak_password_entries, serializer);
+    }
+}
+
 impl SseEncode for crate::api::kdbx::KdfConfig {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -6829,6 +7339,16 @@ impl SseEncode for Vec<crate::api::kdbx::KdbxAction> {
     }
 }
 
+impl SseEncode for Vec<Vec<String>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <Vec<String>>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::kdbx::MergeEvent> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -6845,6 +7365,28 @@ impl SseEncode for Vec<u8> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <u8>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<(crate::api::kdbx::Attachment, Vec<(String, Option<u32>)>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <(crate::api::kdbx::Attachment, Vec<(String, Option<u32>)>)>::sse_encode(
+                item, serializer,
+            );
+        }
+    }
+}
+
+impl SseEncode for Vec<(crate::api::kdbx::EntryData, Option<i32>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <(crate::api::kdbx::EntryData, Option<i32>)>::sse_encode(item, serializer);
         }
     }
 }
@@ -6869,12 +7411,42 @@ impl SseEncode for Vec<(String, Vec<u8>)> {
     }
 }
 
+impl SseEncode for Vec<(String, Vec<(String, Option<u32>)>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <(String, Vec<(String, Option<u32>)>)>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<(String, Option<crate::api::kdbx::CustomDataValue>)> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <(String, Option<crate::api::kdbx::CustomDataValue>)>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<(String, Option<i32>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <(String, Option<i32>)>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<(String, Option<u32>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <(String, Option<u32>)>::sse_encode(item, serializer);
         }
     }
 }
@@ -7214,6 +7786,16 @@ impl SseEncode for Option<crate::api::kdbx::FileType> {
     }
 }
 
+impl SseEncode for Option<i32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <i32>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::kdbx::InnerCipherConfig> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7324,6 +7906,16 @@ impl SseEncode for Option<Vec<std::collections::HashMap<String, Option<String>>>
     }
 }
 
+impl SseEncode for Option<Vec<String>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <Vec<String>>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<Vec<u8>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7348,6 +7940,27 @@ impl SseEncode for crate::api::kdbx::OuterCipherConfig {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::api::kdbx::PasswordCharacterSet {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
+}
+
+impl SseEncode for (crate::api::kdbx::Attachment, Vec<(String, Option<u32>)>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::kdbx::Attachment>::sse_encode(self.0, serializer);
+        <Vec<(String, Option<u32>)>>::sse_encode(self.1, serializer);
+    }
+}
+
+impl SseEncode for (crate::api::kdbx::EntryData, Option<i32>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::kdbx::EntryData>::sse_encode(self.0, serializer);
+        <Option<i32>>::sse_encode(self.1, serializer);
     }
 }
 
@@ -7411,11 +8024,35 @@ impl SseEncode for (String, Vec<u8>) {
     }
 }
 
+impl SseEncode for (String, Vec<(String, Option<u32>)>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.0, serializer);
+        <Vec<(String, Option<u32>)>>::sse_encode(self.1, serializer);
+    }
+}
+
 impl SseEncode for (String, Option<crate::api::kdbx::CustomDataValue>) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.0, serializer);
         <Option<crate::api::kdbx::CustomDataValue>>::sse_encode(self.1, serializer);
+    }
+}
+
+impl SseEncode for (String, Option<i32>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.0, serializer);
+        <Option<i32>>::sse_encode(self.1, serializer);
+    }
+}
+
+impl SseEncode for (String, Option<u32>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.0, serializer);
+        <Option<u32>>::sse_encode(self.1, serializer);
     }
 }
 

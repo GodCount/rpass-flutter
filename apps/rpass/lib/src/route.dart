@@ -65,6 +65,7 @@ RootStackRouter _createMobileAutoRoute() {
           AutoRoute(path: "verify_owner", page: VerifyOwnerRoute.page),
           AutoRoute(path: "select_icon", page: SelectIconRoute.page),
           AutoRoute(path: "recycle_bin", page: RecycleBinRoute.page),
+          AutoRoute(path: "kdbx_statistics", page: KdbxStatisticsRoute.page),
           AutoRoute(path: "kdbx_setting", page: KdbxSettingRoute.page),
           AutoRoute(
             path: "manage_group_entry/:uuid",
@@ -171,6 +172,10 @@ RootStackRouter _createDesktopAutoRoute() {
                   AutoRoute(
                     path: "import_account",
                     page: ImportAccountRoute.page,
+                  ),
+                  AutoRoute(
+                    path: "kdbx_statistics",
+                    page: KdbxStatisticsRoute.page,
                   ),
                   AutoRoute(path: "kdbx_setting", page: KdbxSettingRoute.page),
                   AutoRoute(path: "sync_account", page: SyncAccountRoute.page),

@@ -860,4 +860,54 @@ class MyLocalizationsEn extends MyLocalizations {
   @override
   String get autofill_debug =>
       'Turn on the autofill debugging mode and display the parsed field information';
+
+  @override
+  String get statistics => 'Statistics';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
+  String get total_group => 'Groups';
+
+  @override
+  String get total_entry => 'Entries';
+
+  @override
+  String get expired_entry => 'Expired entries';
+
+  @override
+  String get totp_entry => 'Entries with an OTP';
+
+  @override
+  String get resources => 'Resources';
+
+  @override
+  String attachment_name(int id) {
+    return 'Attachment #$id';
+  }
+
+  @override
+  String get references => 'References';
+
+  @override
+  String get custom_icon => 'Custom icons';
+
+  @override
+  String custom_icon_name(String id) {
+    return 'Custom icon $id';
+  }
+
+  @override
+  String get reused_passwords => 'Reused Passwords';
+
+  @override
+  String get short_passwords => 'Short Passwords';
+
+  @override
+  String get weak_passwords => 'Weak Passwords';
+
+  @override
+  String get statistics_scope =>
+      'Totals include the root group and exclude the recycle bin. Expiry, OTP, and password checks cover current entries outside the recycle bin. Resource references may include recycled entries or historical versions.';
 }

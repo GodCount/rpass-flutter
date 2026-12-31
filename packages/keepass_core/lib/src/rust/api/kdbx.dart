@@ -12,9 +12,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'kdbx.freezed.dart';
 
-// These functions are ignored because they are not marked as `pub`: `credentials_empty`, `emit`, `enable_recyclebin`, `from`, `from`, `get`, `impl_action`, `io`, `merge`, `not_found`, `parse_uuid`, `summary`, `try_legacy_key`, `xml`
+// These functions are ignored because they are not marked as `pub`: `collect`, `convert`, `credentials_empty`, `emit`, `enable_recyclebin`, `from`, `from`, `get`, `impl_action`, `io`, `merge`, `not_found`, `parse_uuid`, `probable_char_set_length`, `summary`, `try_legacy_key`, `xml`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `SearchInputParse`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `drop`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `hash`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `drop`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `hash`
 // These functions are ignored (category: IgnoreBecauseOwnerTyShouldIgnore): `is_match`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Credentials>>
@@ -71,17 +71,21 @@ abstract class Kdbx implements RustOpaqueInterface {
 
   Future<CustomDataItem?> getCustomData({required String key, String? id});
 
-  Future<EntryData> getEntry({required String id, int? historyId});
-
-  Future<List<(int, EntryData)>> getEntryHistorys({required String id});
-
-  Future<List<EntryData>> getEntrys({
+  Future<List<EntryData>> getEntries({
     String? sreach,
     String? groupId,
     bool? ignoreGroupConfig,
     bool? includeRecycle,
     bool? caseSensitive,
   });
+
+  Future<List<(EntryData, int?)>> getEntriesByUuid({
+    required List<(String, int?)> entries,
+  });
+
+  Future<EntryData> getEntry({required String id, int? historyId});
+
+  Future<List<(int, EntryData)>> getEntryHistorys({required String id});
 
   Future<GroupData> getGroup({required String id});
 
@@ -92,6 +96,8 @@ abstract class Kdbx implements RustOpaqueInterface {
   Future<VariantDictionaryValue?> getPublicCustomData({required String key});
 
   Future<(List<GroupData>, List<EntryData>)> getRecycleItems();
+
+  Future<KdbxStatistics> getStatistics();
 
   Future<UpdateMeta> getUpdateMeta();
 
@@ -218,6 +224,9 @@ class Attachment {
     this.data,
     this.fileType,
   });
+
+  static Future<Attachment> default_() =>
+      RustLib.instance.api.crateApiKdbxAttachmentDefault();
 
   static Future<FileType?> getFileType({required List<int> data}) =>
       RustLib.instance.api.crateApiKdbxAttachmentGetFileType(data: data);
@@ -929,6 +938,52 @@ enum KdbxProgress {
   writeFile,
 }
 
+class KdbxStatistics {
+  final List<(Attachment, List<(String, int?)>)> attachments;
+  final List<(String, List<(String, int?)>)> customIcons;
+  final List<String> expiredEntries;
+  final List<String> otpEntries;
+  final List<List<String>> reusedPasswordEntries;
+  final List<String> shortPasswordEntries;
+  final List<String> weakPasswordEntries;
+
+  const KdbxStatistics({
+    required this.attachments,
+    required this.customIcons,
+    required this.expiredEntries,
+    required this.otpEntries,
+    required this.reusedPasswordEntries,
+    required this.shortPasswordEntries,
+    required this.weakPasswordEntries,
+  });
+
+  static Future<KdbxStatistics> default_() =>
+      RustLib.instance.api.crateApiKdbxKdbxStatisticsDefault();
+
+  @override
+  int get hashCode =>
+      attachments.hashCode ^
+      customIcons.hashCode ^
+      expiredEntries.hashCode ^
+      otpEntries.hashCode ^
+      reusedPasswordEntries.hashCode ^
+      shortPasswordEntries.hashCode ^
+      weakPasswordEntries.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is KdbxStatistics &&
+          runtimeType == other.runtimeType &&
+          attachments == other.attachments &&
+          customIcons == other.customIcons &&
+          expiredEntries == other.expiredEntries &&
+          otpEntries == other.otpEntries &&
+          reusedPasswordEntries == other.reusedPasswordEntries &&
+          shortPasswordEntries == other.shortPasswordEntries &&
+          weakPasswordEntries == other.weakPasswordEntries;
+}
+
 @freezed
 sealed class KdfConfig with _$KdfConfig {
   const KdfConfig._();
@@ -1190,6 +1245,32 @@ sealed class MetaField with _$MetaField {
 }
 
 enum OuterCipherConfig { aes256, twofish, chaCha20 }
+
+class PasswordCharacterSet {
+  const PasswordCharacterSet();
+
+  static double passwordEntropy({required String password, String? charSet}) =>
+      RustLib.instance.api.crateApiKdbxPasswordCharacterSetPasswordEntropy(
+        password: password,
+        charSet: charSet,
+      );
+
+  static String randomPassword({
+    required BigInt length,
+    List<String>? charSet,
+    bool? eachSetIncludeOne,
+  }) => RustLib.instance.api.crateApiKdbxPasswordCharacterSetRandomPassword(
+    length: length,
+    charSet: charSet,
+    eachSetIncludeOne: eachSetIncludeOne,
+  );
+
+  static const PASS_LOWER_CASE_LETTERS = "qwertyuiopasdfghjklzxcvbnm";
+  static const PASS_UPPER_CASE_LETTERS = "QWERTYUIOPASDFGHJKLZXCVBNM";
+  static const PASS_NUMBERS = "0123456789";
+  static const PASS_SYMBOLS = r"""!@#$%^&*_-=+"',./\:;?`|~""";
+  static const PASS_BRACKETS = "()[]{}<>";
+}
 
 class Times {
   final DateTime? creation;
