@@ -74,6 +74,16 @@ frb_string_constant! {
     }
 }
 
+frb_string_constant! {
+    PasswordCharacterSet {
+        PASS_LOWER_CASE_LETTERS = "qwertyuiopasdfghjklzxcvbnm",
+        PASS_UPPER_CASE_LETTERS = "QWERTYUIOPASDFGHJKLZXCVBNM",
+        PASS_NUMBERS = "0123456789",
+        PASS_SYMBOLS = r#"!@#$%^&*_-=+"',./\:;?`|~"#,
+        PASS_BRACKETS = "()[]{}<>",
+    }
+}
+
 const KDBX_KEY_ALL: [&str; 17] = [
     KEY_TITLE,
     KEY_URL,
@@ -421,7 +431,34 @@ impl Kdbx {
         Ok(KdbxConfig::from(&db.config))
     }
 
-    pub fn get_entrys(
+    pub fn get_statistics(&self) -> KdbxStatistics {
+        KdbxStatistics::collect(&self.database.read().unwrap())
+    }
+
+    pub fn get_entries_by_uuid(
+        &self,
+        entries: Vec<(String, Option<i32>)>,
+    ) -> Vec<(EntryData, Option<i32>)> {
+        let db = self.database.read().unwrap();
+
+        entries
+            .into_iter()
+            .filter_map(|(id, history_id)| {
+                let id = uuid_by_str(&id).ok()?;
+                let entry = db.entry(EntryId::from_uuid(id))?;
+
+                if let Some(id) = history_id {
+                    entry
+                        .historical(id as u32)
+                        .map(|item| (EntryData::convert(&item, Some(true)), Some(id)))
+                } else {
+                    Some((EntryData::convert(&entry, Some(true)), None))
+                }
+            })
+            .collect()
+    }
+
+    pub fn get_entries(
         &self,
         sreach: Option<String>,
         group_id: Option<String>,
@@ -1620,17 +1657,23 @@ impl EntryData {
             attachments: Vec::new(),
         }
     }
-}
 
-impl From<&EntryRef<'_>> for EntryData {
-    fn from(value: &EntryRef<'_>) -> Self {
+    #[frb(ignore)]
+    fn convert(value: &EntryRef<'_>, exclude_protection_field: Option<bool>) -> Self {
+        let exclude_protection_field = exclude_protection_field.unwrap_or(false);
         Self {
             id: value.id().to_string(),
             parent: value.parent().id().to_string(),
             fields: value
                 .fields
                 .iter()
-                .map(|(key, value)| (key.clone(), FieldValue::from(value)))
+                .filter_map(|(key, value)| {
+                    if exclude_protection_field && value.is_protected() {
+                        None
+                    } else {
+                        Some((key.clone(), FieldValue::from(value)))
+                    }
+                })
                 .collect(),
             autotype: value.autotype.clone(),
             tags: value.tags.clone(),
@@ -1645,7 +1688,9 @@ impl From<&EntryRef<'_>> for EntryData {
             background_color: value.background_color.clone(),
             override_url: value.override_url.clone(),
             quality_check: value.quality_check,
-            previous_parent_group: value.previous_parent_group.map(|id| id.to_string()),
+            previous_parent_group: value
+                .previous_parent_group
+                .map(|id: GroupId| id.to_string()),
             attachments: value
                 .attachments
                 .iter()
@@ -1663,6 +1708,12 @@ impl From<&EntryRef<'_>> for EntryData {
                 })
                 .collect(),
         }
+    }
+}
+
+impl From<&EntryRef<'_>> for EntryData {
+    fn from(value: &EntryRef<'_>) -> Self {
+        Self::convert(value, None)
     }
 }
 
@@ -2274,7 +2325,7 @@ impl From<&keepass::db::Icon> for KdbxIcon {
 }
 
 #[frb]
-#[derive(Clone)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Attachment {
     pub id: i32,
     pub name: String,
@@ -2313,7 +2364,7 @@ pub enum _MatcherType {
 }
 
 #[frb]
-#[derive(Debug, Clone)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileType {
     pub matcher: MatcherType,
     pub mime: String,
@@ -2457,6 +2508,16 @@ impl FieldSummary {
             total_group_count: db.num_groups() as i32,
         };
 
+        if let Some(recycle) = db.recycle_bin() {
+            let mut recycled_groups = vec![recycle.id()];
+            while let Some(group_id) = recycled_groups.pop() {
+                let group = db.group(group_id).unwrap();
+                field_summary.total_group_count -= 1;
+                field_summary.total_entry_count -= group.entry_ids().count() as i32;
+                recycled_groups.extend(group.group_ids());
+            }
+        }
+
         for entry in db.iter_all_entries() {
             field_summary.summary(&entry);
         }
@@ -2471,28 +2532,22 @@ impl FieldSummary {
     }
 
     fn summary(&mut self, entry: &EntryRef<'_>) {
-        if let Some(url) = entry.get(KEY_URL) {
-            self.urls.insert(url.into());
+        for key in [KEY_URL, KEY_URL1, KEY_URL2, KEY_URL3, KEY_URL4, KEY_URL5] {
+            if let Some(url) = entry.get(key)
+                && !url.trim().is_empty()
+            {
+                self.urls.insert(url.into());
+            }
         }
-        if let Some(url) = entry.get(KEY_URL1) {
-            self.urls.insert(url.into());
-        }
-        if let Some(url) = entry.get(KEY_URL2) {
-            self.urls.insert(url.into());
-        }
-        if let Some(url) = entry.get(KEY_URL3) {
-            self.urls.insert(url.into());
-        }
-        if let Some(url) = entry.get(KEY_URL4) {
-            self.urls.insert(url.into());
-        }
-        if let Some(url) = entry.get(KEY_URL5) {
-            self.urls.insert(url.into());
-        }
-        if let Some(name) = entry.get(KEY_USER_NAME) {
+
+        if let Some(name) = entry.get(KEY_USER_NAME)
+            && !name.trim().is_empty()
+        {
             self.user_names.insert(name.into());
         }
-        if let Some(email) = entry.get(KEY_EMAIL) {
+        if let Some(email) = entry.get(KEY_EMAIL)
+            && !email.trim().is_empty()
+        {
             self.emails.insert(email.into());
         }
 
@@ -2659,6 +2714,260 @@ pub struct AutofillDataset {
     pub message: Option<String>,
     #[frb(non_final)]
     pub data: Option<Vec<HashMap<String, Option<String>>>>,
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct KdbxStatistics {
+    // 附件
+    pub attachments: Vec<(Attachment, Vec<(String, Option<u32>)>)>,
+    // 自定义图标
+    pub custom_icons: Vec<(String, Vec<(String, Option<u32>)>)>,
+    // 过期
+    pub expired_entries: Vec<String>,
+    // 存在otp
+    pub otp_entries: Vec<String>,
+    // 重复密码
+    pub reused_password_entries: Vec<Vec<String>>,
+    // 短密码 小于8位
+    pub short_password_entries: Vec<String>,
+    // 弱密码
+    pub weak_password_entries: Vec<String>,
+}
+
+impl KdbxStatistics {
+    fn collect(db: &Database) -> Self {
+        let mut attachments = Vec::new();
+        let mut custom_icons = Vec::new();
+
+        for item in db.iter_all_attachments() {
+            let attachment = Attachment {
+                id: item.id().id() as i32,
+                name: String::new(),
+                size: item.data.len() as i32,
+                data: None,
+                file_type: Attachment::get_file_type(item.data.get()),
+            };
+
+            let mut entries: HashMap<String, Option<u32>> = HashMap::new();
+
+            for (id, hid) in item.get_entries() {
+                entries
+                    .entry(id.uuid().to_string())
+                    .and_modify(|value| {
+                        if value.is_some() && (hid.is_none() || *hid > *value) {
+                            *value = *hid;
+                        }
+                    })
+                    .or_insert(*hid);
+            }
+
+            attachments.push((attachment, entries.into_iter().collect::<Vec<_>>()));
+        }
+
+        for item in db.iter_all_custom_icons() {
+            let mut entries: HashMap<String, Option<u32>> = HashMap::new();
+
+            for (id, hid) in item.get_entries() {
+                entries
+                    .entry(id.uuid().to_string())
+                    .and_modify(|value| {
+                        if value.is_some() && (hid.is_none() || *hid > *value) {
+                            *value = *hid;
+                        }
+                    })
+                    .or_insert(*hid);
+            }
+
+            custom_icons.push((
+                item.id().uuid().to_string(),
+                entries
+                    .into_iter()
+                    .chain(
+                        item.get_groups()
+                            .iter()
+                            .map(|id| (id.uuid().to_string(), None)),
+                    )
+                    .collect(),
+            ));
+        }
+
+        let mut stack = vec![db.root().id()];
+        let recycle_id = db.recycle_bin().map(|item| item.id());
+
+        let mut expired_entries = Vec::new();
+        let mut otp_entries = Vec::new();
+        let mut short_password_entries = Vec::new();
+        let mut weak_password_entries = Vec::new();
+        let mut reused_password_entries: HashMap<String, Vec<String>> = HashMap::new();
+
+        while let Some(id) = stack.pop() {
+            if Some(id) == recycle_id {
+                continue;
+            }
+
+            let group = db.group(id).unwrap();
+
+            for item in group.entries() {
+                let id = item.id().uuid().to_string();
+
+                if item.times.is_expired() {
+                    expired_entries.push(id.clone());
+                }
+
+                if item.get_otp().is_ok() {
+                    otp_entries.push(id.clone());
+                }
+
+                if let Some(password) = item.get(KEY_PASSWORD).map(|item| item.to_string()) {
+                    if password.len() < 8 {
+                        short_password_entries.push(id.clone());
+                    }
+                    if PasswordCharacterSet::password_entropy(password.clone(), None) < 32.0 {
+                        weak_password_entries.push(id.clone());
+                    }
+                    reused_password_entries
+                        .entry(password)
+                        .and_modify(|item| {
+                            item.push(id.clone());
+                        })
+                        .or_insert(vec![id]);
+                }
+            }
+
+            stack.extend(group.group_ids());
+        }
+
+        let (mut keys, values): (Vec<String>, Vec<Vec<String>>) =
+            reused_password_entries.into_iter().unzip();
+
+        keys.zeroize();
+
+        let reused_password_entries: Vec<Vec<String>> =
+            values.into_iter().filter(|item| item.len() > 1).collect();
+
+        Self {
+            attachments,
+            custom_icons,
+            expired_entries,
+            otp_entries,
+            reused_password_entries,
+            short_password_entries,
+            weak_password_entries,
+        }
+    }
+}
+
+impl PasswordCharacterSet {
+    fn probable_char_set_length(text: &str) -> i32 {
+        let mut result = [0; 6];
+        for item in text.chars() {
+            if PASS_LOWER_CASE_LETTERS.contains(item) {
+                result[0] = 26
+            } else if PASS_UPPER_CASE_LETTERS.contains(item) {
+                result[1] = 26
+            } else if PASS_NUMBERS.contains(item) {
+                result[2] = 10
+            } else if PASS_SYMBOLS.contains(item) {
+                result[3] = 24
+            } else if PASS_BRACKETS.contains(item) {
+                result[4] = 8
+            } else {
+                result[5] += 1
+            }
+        }
+        result.iter().sum()
+    }
+
+    #[frb(sync)]
+    pub fn password_entropy(mut password: String, char_set: Option<String>) -> f32 {
+        if password.is_empty() {
+            return 0.0;
+        }
+
+        let mut length = if let Some(char_set) = char_set {
+            char_set.len() as f32
+        } else {
+            Self::probable_char_set_length(&password) as f32
+        };
+
+        if length == 0.0 {
+            length = password.chars().collect::<HashSet<_>>().len() as f32;
+        }
+
+        let len = password.len() as f32;
+
+        password.zeroize();
+
+        (len * length.log2()).round()
+    }
+
+    #[frb(sync)]
+    pub fn random_password(
+        length: i32,
+        char_set: Option<Vec<String>>,
+        each_set_include_one: Option<bool>,
+    ) -> String {
+        use rand::prelude::*;
+
+        let length = length as usize;
+
+        if length == 0 {
+            return String::new();
+        }
+
+        let groups = char_set
+            .as_ref()
+            .map(|item| item.iter().map(|item| item.as_str()).collect())
+            .unwrap_or_else(|| {
+                vec![
+                    PASS_LOWER_CASE_LETTERS,
+                    PASS_UPPER_CASE_LETTERS,
+                    PASS_NUMBERS,
+                    PASS_SYMBOLS,
+                    PASS_BRACKETS,
+                ]
+            });
+
+        let mut rng = rand::rng();
+
+        let mut values = Vec::new();
+        let mut chars = Vec::new();
+
+        let each_set_include_one = each_set_include_one.unwrap_or(true);
+
+        for item in groups {
+            let mut g_chars: Vec<_> = item.chars().collect();
+            if g_chars.is_empty() {
+                continue;
+            }
+            g_chars.shuffle(&mut rng);
+
+            if each_set_include_one {
+                values.push(g_chars.choose(&mut rng).unwrap().clone());
+            }
+            chars.extend(g_chars);
+        }
+
+        if chars.is_empty() {
+            return String::new();
+        }
+
+        chars.shuffle(&mut rng);
+
+        if values.len() >= length {
+            values.shuffle(&mut rng);
+            values.truncate(length);
+            return values.into_iter().collect();
+        }
+
+        let remaining = length - values.len();
+        for _ in 0..remaining {
+            values.push(chars.choose(&mut rng).unwrap().clone());
+        }
+        values.shuffle(&mut rng);
+
+        values.into_iter().collect()
+    }
 }
 
 #[frb(rust2dart(dart_type = "Color", dart_code = "Color({})"))]
@@ -3211,7 +3520,7 @@ mod test {
         );
 
         assert!(
-            kdbx.get_entrys(None, None, None, None, None)
+            kdbx.get_entries(None, None, None, None, None)
                 .unwrap()
                 .is_empty()
         );
@@ -3228,7 +3537,7 @@ mod test {
         assert!(kdbx.get_entry("not-a-uuid".to_string(), None).is_err());
         assert!(kdbx.get_entry(unknown.clone(), None).is_err());
         assert!(
-            kdbx.get_entrys(None, Some(unknown.clone()), None, None, None)
+            kdbx.get_entries(None, Some(unknown.clone()), None, None, None)
                 .is_err()
         );
         assert!(kdbx.get_attachment(42).is_err());
@@ -3270,7 +3579,7 @@ mod test {
             KdfConfig::Aes { rounds: 10 }
         ));
 
-        let entries = opened.get_entrys(None, None, None, None, None).unwrap();
+        let entries = opened.get_entries(None, None, None, None, None).unwrap();
         assert_eq!(entries.len(), 1);
         assert_eq!(field(&entries[0], KEY_TITLE), "Alice");
         assert_eq!(field(&entries[0], KEY_PASSWORD), "s3cr3t");
@@ -3336,14 +3645,16 @@ mod test {
 
         // 指定分组时只返回该分组(及其子组)内的条目
         let scoped = kdbx
-            .get_entrys(None, Some(group_id.clone()), None, None, None)
+            .get_entries(None, Some(group_id.clone()), None, None, None)
             .unwrap();
         assert_eq!(scoped.len(), 1);
         assert_eq!(field(&scoped[0], KEY_TITLE), "Alice");
 
         // 从根开始则两个条目都能拿到
         assert_eq!(
-            kdbx.get_entrys(None, None, None, None, None).unwrap().len(),
+            kdbx.get_entries(None, None, None, None, None)
+                .unwrap()
+                .len(),
             2
         );
     }
@@ -3360,7 +3671,7 @@ mod test {
             .unwrap();
 
         let search = |input: &str, case_sensitive: Option<bool>| {
-            kdbx.get_entrys(Some(input.to_string()), None, None, None, case_sensitive)
+            kdbx.get_entries(Some(input.to_string()), None, None, None, case_sensitive)
                 .unwrap()
         };
 
@@ -3391,7 +3702,7 @@ mod test {
         assert_eq!(kdbx.get_entry(id.clone(), None).unwrap().parent, recycle_id);
         // 回收站内的条目不会出现在普通列表中
         assert!(
-            kdbx.get_entrys(None, None, None, None, None)
+            kdbx.get_entries(None, None, None, None, None)
                 .unwrap()
                 .is_empty()
         );
@@ -3399,7 +3710,9 @@ mod test {
         kdbx.action(KdbxAction::Restore(vec![id.clone()])).unwrap();
         assert_eq!(kdbx.get_entry(id.clone(), None).unwrap().parent, root);
         assert_eq!(
-            kdbx.get_entrys(None, None, None, None, None).unwrap().len(),
+            kdbx.get_entries(None, None, None, None, None)
+                .unwrap()
+                .len(),
             1
         );
 
@@ -3470,6 +3783,77 @@ mod test {
         assert!(summary.custom_fields.contains("MyField"));
         // 内置字段不算自定义字段
         assert!(!summary.custom_fields.contains(KEY_TITLE));
+    }
+
+    #[test]
+    fn summary_does_not_count_groups_or_entries_under_the_recycle_bin() {
+        let mut db = Database::new();
+        Kdbx::enable_recyclebin(&mut db);
+        db.root_mut().add_entry();
+        db.root_mut().add_group().add_entry();
+        let mut recycle = db.recycle_bin_mut().unwrap();
+        recycle.add_entry();
+        recycle.add_group().add_entry();
+
+        let summary = FieldSummary::from(&db);
+        assert_eq!(summary.total_group_count, 2);
+        assert_eq!(summary.total_entry_count, 2);
+    }
+
+    #[test]
+    fn statistics_include_custom_icon_groups_and_prefer_current_or_latest_references() {
+        let mut db = Database::new();
+        let (group_id, icon_id) = {
+            let mut root = db.root_mut();
+            let mut group = root.add_group();
+            (group.id(), group.set_icon_custom_new(vec![1]).id())
+        };
+        let (entry_id, attachment_id) = {
+            let mut root = db.root_mut();
+            let mut entry = root.add_entry();
+            entry.set_icon_custom(icon_id).unwrap();
+            let attachment_id = entry
+                .add_attachment("fixture.txt", Value::unprotected(vec![1, 2, 3]))
+                .id();
+            entry.track_changes().set_unprotected(KEY_TITLE, "Updated");
+            (entry.id(), attachment_id)
+        };
+
+        let current = KdbxStatistics::collect(&db);
+        assert_eq!(current.attachments[0].0.id, attachment_id.id() as i32);
+        assert_eq!(current.attachments[0].1, vec![(entry_id.to_string(), None)]);
+        assert_eq!(current.custom_icons[0].0, icon_id.to_string());
+        assert_eq!(
+            current.custom_icons[0]
+                .1
+                .iter()
+                .cloned()
+                .collect::<HashSet<_>>(),
+            HashSet::from([(group_id.to_string(), None), (entry_id.to_string(), None)])
+        );
+
+        {
+            let mut entry = db.entry_mut(entry_id).unwrap();
+            let mut changes = entry.track_changes();
+            changes.set_icon_builtin(0);
+            changes.as_mut().remove_attachment_by_name("fixture.txt");
+        }
+        let historical = KdbxStatistics::collect(&db);
+        assert_eq!(
+            historical.attachments[0].1,
+            vec![(entry_id.to_string(), Some(1))]
+        );
+        assert_eq!(
+            historical.custom_icons[0]
+                .1
+                .iter()
+                .cloned()
+                .collect::<HashSet<_>>(),
+            HashSet::from([
+                (group_id.to_string(), None),
+                (entry_id.to_string(), Some(1))
+            ])
+        );
     }
 
     #[test]
@@ -3791,5 +4175,79 @@ mod test {
             parsed.parse_objects,
             expected(vec![(Some("field"), "unclosed")])
         );
+    }
+
+    #[test]
+    fn test_random_password() {
+        // length
+        assert_eq!(
+            PasswordCharacterSet::random_password(0, None, None)
+                .chars()
+                .count(),
+            0
+        );
+        assert_eq!(
+            PasswordCharacterSet::random_password(4, None, None)
+                .chars()
+                .count(),
+            4
+        );
+
+        // include char
+        let password = PasswordCharacterSet::random_password(20, None, None);
+        assert!(
+            password
+                .chars()
+                .any(|char| PASS_LOWER_CASE_LETTERS.contains(char))
+        );
+        assert!(
+            password
+                .chars()
+                .any(|char| PASS_UPPER_CASE_LETTERS.contains(char))
+        );
+        assert!(password.chars().any(|char| PASS_NUMBERS.contains(char)));
+        assert!(password.chars().any(|char| PASS_SYMBOLS.contains(char)));
+        assert!(password.chars().any(|char| PASS_BRACKETS.contains(char)));
+
+        // custom char
+        let custom_text = "µ∫√ç¬˚∆πø";
+        let password =
+            PasswordCharacterSet::random_password(20, Some(vec![custom_text.to_string()]), None);
+        assert!(password.chars().all(|char| custom_text.contains(char)));
+
+        // include char from each set
+        let password = PasswordCharacterSet::random_password(
+            20,
+            Some(vec![PASS_LOWER_CASE_LETTERS.to_string()]),
+            None,
+        );
+        assert!(
+            password
+                .chars()
+                .any(|char| PASS_LOWER_CASE_LETTERS.contains(char))
+        );
+
+        let password = PasswordCharacterSet::random_password(
+            20,
+            Some(vec![PASS_UPPER_CASE_LETTERS.to_string()]),
+            None,
+        );
+        assert!(
+            password
+                .chars()
+                .any(|char| PASS_UPPER_CASE_LETTERS.contains(char))
+        );
+
+        let password =
+            PasswordCharacterSet::random_password(20, Some(vec![PASS_NUMBERS.to_string()]), None);
+        assert!(password.chars().any(|char| PASS_NUMBERS.contains(char)));
+
+        let password =
+            PasswordCharacterSet::random_password(20, Some(vec![PASS_SYMBOLS.to_string()]), None);
+        assert!(password.chars().any(|char| PASS_SYMBOLS.contains(char)));
+
+        let password =
+            PasswordCharacterSet::random_password(20, Some(vec![PASS_BRACKETS.to_string()]), None);
+        assert!(password.chars().any(|char| PASS_BRACKETS.contains(char)));
     }
 }

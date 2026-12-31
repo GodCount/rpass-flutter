@@ -830,4 +830,54 @@ class MyLocalizationsZh extends MyLocalizations {
 
   @override
   String get autofill_debug => '开启自动填充调试模式, 显示解析到的字段信息';
+
+  @override
+  String get statistics => '统计';
+
+  @override
+  String get overview => '概览';
+
+  @override
+  String get total_group => '总分组';
+
+  @override
+  String get total_entry => '总条目';
+
+  @override
+  String get expired_entry => '已过期条目';
+
+  @override
+  String get totp_entry => '存在OTP条目';
+
+  @override
+  String get resources => '资源';
+
+  @override
+  String attachment_name(int id) {
+    return '附件 #$id';
+  }
+
+  @override
+  String get references => '引用';
+
+  @override
+  String get custom_icon => '自定义图标';
+
+  @override
+  String custom_icon_name(String id) {
+    return '自定义图标 $id';
+  }
+
+  @override
+  String get reused_passwords => '重复密码';
+
+  @override
+  String get short_passwords => '短密码';
+
+  @override
+  String get weak_passwords => '弱密码';
+
+  @override
+  String get statistics_scope =>
+      '总数包含根分组，不计入回收站。过期、一次性密码及密码检查仅统计回收站以外的当前条目；资源引用可能来自回收站或历史版本。';
 }

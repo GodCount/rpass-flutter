@@ -78,4 +78,9 @@ impl Times {
             usage_count: Some(0),
         }
     }
+
+    /// is expired
+    pub fn is_expired(&self) -> bool {
+        self.expires == Some(true) && self.expiry.map(|item| item.lt(&Self::now())).unwrap_or(false)
+    }
 }

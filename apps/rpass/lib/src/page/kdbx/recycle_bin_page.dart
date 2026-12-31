@@ -164,10 +164,10 @@ class _RecycleBinPageState extends State<RecycleBinPage>
 
   @override
   void onKdbxSaved() async {
-    final (groups, entrys) = await Store.kdbx.kdbx!.getRecycleItems();
+    final (groups, entries) = await Store.kdbx.kdbx!.getRecycleItems();
     _objects.clear();
     _objects.addAll(groups);
-    _objects.addAll(entrys);
+    _objects.addAll(entries);
     _selecteds.removeWhere(((item) => !_objects.contains(item)));
     setState(() {});
   }

@@ -107,6 +107,45 @@ void kdbxTests() {
     expect(File(pathFor('fresh')).existsSync(), isTrue);
   });
 
+  test('statistics expose group icons and historical attachments', () async {
+    final (db, rootId) = await createDatabase('statistics-references');
+    addTearDown(db.dispose);
+    final group = _newGroup(parent: rootId, name: 'Test group')
+      ..icon = KdbxIcon.custom(_uuid(), Uint8List.fromList([1, 2, 3]));
+    final entry = _newEntry(
+      parent: group.id,
+      title: 'Entry with attachment',
+      attachments: [
+        Attachment(
+          id: 0,
+          name: 'fixture.txt',
+          size: 3,
+          data: Uint8List.fromList([65, 66, 67]),
+        ),
+      ],
+    );
+    await db.actions(
+      actions: [KdbxAction.updateGroup(group), KdbxAction.updateEntry(entry)],
+    );
+
+    final current = await db.getStatistics();
+    expect(current.customIcons.single.$2, [(group.id, null)]);
+    expect(current.attachments.single.$2, [(entry.id, null)]);
+    expect(current.attachments.single.$1.data, isNull);
+
+    await db.action(
+      action: KdbxAction.updateEntry(
+        _newEntry(parent: group.id, title: 'Entry updated', id: entry.id),
+      ),
+    );
+    final updated = await db.getStatistics();
+    final (id, historyId) = updated.attachments.single.$2.single;
+    expect(id, entry.id);
+    expect(historyId, isNotNull);
+    final historical = await db.getEntry(id: id, historyId: historyId);
+    expect(historical.attachments.single.name, 'fixture.txt');
+  });
+
   test('entries survive a save and reopen', () async {
     final (db, rootId) = await createDatabase('roundtrip');
 
@@ -128,7 +167,7 @@ void kdbxTests() {
       filepath: pathFor('roundtrip'),
       callback: () {},
     );
-    final entries = await reopened.getEntrys();
+    final entries = await reopened.getEntries();
 
     expect(entries, hasLength(1));
     expect(_title(entries.single), 'GitHub');
@@ -188,8 +227,8 @@ void kdbxTests() {
     moved.parent = group.id;
     await db.action(action: KdbxAction.updateEntry(moved));
 
-    final inGroup = await db.getEntrys(groupId: group.id);
-    final inRoot = await db.getEntrys(groupId: rootId, includeRecycle: true);
+    final inGroup = await db.getEntries(groupId: group.id);
+    final inRoot = await db.getEntries(groupId: rootId, includeRecycle: true);
 
     expect(inGroup.map(_title), ['Jira']);
     // 从根分组查询是递归的，所以移动后的条目依然会出现。
@@ -208,8 +247,8 @@ void kdbxTests() {
       );
     }
 
-    final hits = await db.getEntrys(sreach: 'git');
-    final caseSensitiveHits = await db.getEntrys(
+    final hits = await db.getEntries(sreach: 'git');
+    final caseSensitiveHits = await db.getEntries(
       sreach: 'git',
       caseSensitive: true,
     );
@@ -232,21 +271,21 @@ void kdbxTests() {
 
     await db.action(action: KdbxAction.move2Trash([entryId]));
     // `includeRecycle` 的实际语义是「跳过回收站」。
-    expect(await db.getEntrys(includeRecycle: true), isEmpty);
+    expect(await db.getEntries(includeRecycle: true), isEmpty);
 
-    final trashed = await db.getEntrys(
+    final trashed = await db.getEntries(
       groupId: recycleBinId,
       ignoreGroupConfig: true,
     );
     expect(trashed.map(_title), ['Temporary']);
 
     await db.action(action: KdbxAction.restore([entryId]));
-    expect((await db.getEntrys(includeRecycle: true)).map(_title), [
+    expect((await db.getEntries(includeRecycle: true)).map(_title), [
       'Temporary',
     ]);
 
     await db.action(action: KdbxAction.delete([entryId]));
-    expect(await db.getEntrys(includeRecycle: true), isEmpty);
+    expect(await db.getEntries(includeRecycle: true), isEmpty);
   });
 
   test('meta can be updated', () async {
@@ -353,7 +392,7 @@ void kdbxTests() {
       filepath: pathFor('rekey'),
       callback: () {},
     );
-    expect((await reopened.getEntrys()).map(_title), ['Keep']);
+    expect((await reopened.getEntries()).map(_title), ['Keep']);
   });
 
   test('merging pulls in entries from a replica', () async {
@@ -381,7 +420,7 @@ void kdbxTests() {
 
     // merge 会取走 source，调用之后就不能再用它了。
     final log = await target.merge(kdbx: source);
-    final titles = (await target.getEntrys()).map(_title);
+    final titles = (await target.getEntries()).map(_title);
 
     expect(titles, containsAll(['A', 'B']));
     expect(log.events, isNotEmpty);

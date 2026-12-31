@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:keepass_core/keepass_core.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
-import '../../util/random_password.dart';
 import '../../util/route.dart';
 import '../../i18n.dart';
 import '../../widget/extension_state.dart';
@@ -45,7 +45,13 @@ class GenPasswordPage extends StatefulWidget {
 
 class _GenPasswordPageState extends State<GenPasswordPage> {
   late final _controller = RichTextController(
-    targetMatches: [],
+    targetMatches: [
+      MatchTargetItem(
+        regex: RegExp(r".+"),
+        allowInlineMatching: true,
+        style: const TextStyle(color: Colors.black),
+      ),
+    ],
     onMatch: (_) {},
   );
   late final _lengthController = TextEditingController(text: "10");
@@ -58,20 +64,24 @@ class _GenPasswordPageState extends State<GenPasswordPage> {
   String _customText = "";
 
   double _length = 10;
-  late String _password;
-  late int _entropy;
+  String _password = "";
+  double _entropy = 0;
 
   @override
   void initState() {
-    _updateTargetMatches();
-    _updatePassword();
-
     _controller.addListener(() {
       if (_controller.text != _password) {
         _password = _controller.text;
-        _entropy = passwordEntropy(_controller.text);
+        _entropy = PasswordCharacterSet.passwordEntropy(
+          password: _controller.text,
+        );
         setState(() {});
       }
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateTargetMatches();
+      _updatePassword();
     });
 
     super.initState();
@@ -82,7 +92,7 @@ class _GenPasswordPageState extends State<GenPasswordPage> {
       if (_includeSymbol)
         MatchTargetItem(
           regex: RegExp(
-            "(${Set<String>.from(CharacterSet.symbols.split("")).map(RegExp.escape).join("|")})+",
+            "(${Set<String>.from(PasswordCharacterSet.PASS_SYMBOLS.split("")).map(RegExp.escape).join("|")})+",
           ),
           allowInlineMatching: true,
           style: const TextStyle(color: Colors.red),
@@ -107,21 +117,35 @@ class _GenPasswordPageState extends State<GenPasswordPage> {
           allowInlineMatching: true,
           style: const TextStyle(color: Colors.green),
         ),
+      if (_includeLetterLow || _includeLetterUp)
+        MatchTargetItem(
+          regex: RegExp(r"[a-zA-Z]+"),
+          allowInlineMatching: true,
+          style:
+              Theme.of(context).textTheme.bodyLarge ??
+              const TextStyle(color: Colors.black),
+        ),
     ]);
   }
 
   void _updatePassword() {
     final charSet = [
-      if (_includeLetterLow) CharacterSet.lowerCaseLetters,
-      if (_includeLetterUp) CharacterSet.upperCaseLetters,
-      if (_includeNumber) CharacterSet.numbers,
-      if (_includeSymbol) CharacterSet.symbols,
-      if (_includeBrackets) CharacterSet.brackets,
+      if (_includeLetterLow) PasswordCharacterSet.PASS_LOWER_CASE_LETTERS,
+      if (_includeLetterUp) PasswordCharacterSet.PASS_UPPER_CASE_LETTERS,
+      if (_includeNumber) PasswordCharacterSet.PASS_NUMBERS,
+      if (_includeSymbol) PasswordCharacterSet.PASS_SYMBOLS,
+      if (_includeBrackets) PasswordCharacterSet.PASS_BRACKETS,
       _customText,
     ];
 
-    _password = randomPassword(length: _length.toInt(), charSet: charSet);
-    _entropy = passwordEntropy(_password, charSet.join());
+    _password = PasswordCharacterSet.randomPassword(
+      length: _length.toInt(),
+      charSet: charSet,
+    );
+    _entropy = PasswordCharacterSet.passwordEntropy(
+      password: _password,
+      charSet: charSet.join(),
+    );
 
     _controller.text = _password;
 
@@ -324,7 +348,7 @@ class _GenPasswordPageState extends State<GenPasswordPage> {
                             ? BorderSide(color: Theme.of(context).primaryColor)
                             : null,
                       ),
-                      child: Text(CharacterSet.symbols),
+                      child: Text(PasswordCharacterSet.PASS_SYMBOLS),
                     ),
                     ElevatedButton(
                       onPressed: () {
@@ -335,7 +359,7 @@ class _GenPasswordPageState extends State<GenPasswordPage> {
                             ? BorderSide(color: Theme.of(context).primaryColor)
                             : null,
                       ),
-                      child: Text(CharacterSet.brackets),
+                      child: Text(PasswordCharacterSet.PASS_BRACKETS),
                     ),
                   ],
                 ),

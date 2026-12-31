@@ -12,6 +12,7 @@ export 'home/settings.dart' show SettingsRoute;
 export 'kdbx/select_icon_page.dart' show SelectIconRoute;
 export 'kdbx/recycle_bin_page.dart' show RecycleBinRoute;
 export 'kdbx/kdbx_setting_page.dart' show KdbxSettingRoute;
+export 'kdbx/kdbx_statistics_page.dart' show KdbxStatisticsRoute;
 export 'kdbx/manage_group_entry.dart' show ManageGroupEntryRoute;
 export 'kdbx/edit_group_page.dart' show EditGroupPageRoute;
 

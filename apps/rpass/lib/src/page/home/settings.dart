@@ -45,6 +45,7 @@ final List<String> childRouteNames = [
   OtherSettingsRoute.name,
   ShortcutsSettingsRoute.name,
   KdbxSettingRoute.name,
+  KdbxStatisticsRoute.name,
 ];
 
 class SettingsPage extends StatefulWidget {
@@ -178,6 +179,14 @@ class _SettingsPageState extends State<SettingsPage>
               selected: childRouteName == RecycleBinRoute.name,
               onTap: () {
                 context.router.platformNavigate(RecycleBinRoute());
+              },
+            ),
+            ListTile(
+              title: Text(t.statistics),
+              trailing: const Icon(Icons.bar_chart_rounded),
+              selected: childRouteName == KdbxStatisticsRoute.name,
+              onTap: () {
+                context.router.platformNavigate(const KdbxStatisticsRoute());
               },
             ),
             ListTile(

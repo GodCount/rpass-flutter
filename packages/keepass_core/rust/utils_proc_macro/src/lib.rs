@@ -31,6 +31,10 @@ impl Parse for ConstantInput {
     }
 }
 
+fn need_dart_raw(s: &str) -> bool {
+    s.contains(['\\', '"', '\''])
+}
+
 /// 创建rust 字符串常量, 并生成一个 dart对象同时包含常量
 #[proc_macro]
 pub fn frb_string_constant(input: TokenStream) -> TokenStream {
@@ -44,7 +48,15 @@ pub fn frb_string_constant(input: TokenStream) -> TokenStream {
 
     let dart_code_parts: Vec<String> = pairs
         .iter()
-        .map(|(name, value)| format!(r#"static const {}="{}";"#, name, value.value()))
+        .map(|(name, value)| {
+            let value = value.value();
+            if need_dart_raw(&value) {
+                format!(r#"static const {} = r"""{}""";"#, name, value)
+            } else {
+                // 普通字符串，正常双引号
+                format!(r#"static const {} = "{}";"#, name, value)
+            }
+        })
         .collect();
     let dart_code_str = dart_code_parts.concat();
 

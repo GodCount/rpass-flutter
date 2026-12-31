@@ -11,7 +11,6 @@ import 'package:path/path.dart' as path;
 import '../../context/lan_fill_server.dart';
 import '../../store/index.dart';
 import '../../util/one_time_password.dart';
-import '../../util/random_password.dart';
 import '../../util/route.dart';
 import '../../widget/form.dart';
 import '../../widget/kdbx_icon.dart';
@@ -128,7 +127,9 @@ class _EditAccountPageState extends State<EditAccountPage>
             )
             ..setField(
               KdbxKeyCommon.PASSWORD,
-              FieldValue.protected(randomPassword(length: 10)),
+              FieldValue.protected(
+                PasswordCharacterSet.randomPassword(length: 10),
+              ),
             );
 
       if (widget.id != null && widget.clone) {
@@ -1030,7 +1031,7 @@ class _EntryFieldState extends State<EntryField> {
             _binaryKeys = list.map((item) => item.value.name).toList();
           },
           onChipTap: (item) {
-            showBinaryAction(item, [item.value]);
+            showBinaryAction(attachment: item.value, attachments: [item.value]);
             return false;
           },
           onAddChipTap: (list) async {

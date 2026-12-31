@@ -1681,6 +1681,96 @@ abstract class MyLocalizations {
   /// In zh, this message translates to:
   /// **'开启自动填充调试模式, 显示解析到的字段信息'**
   String get autofill_debug;
+
+  /// No description provided for @statistics.
+  ///
+  /// In zh, this message translates to:
+  /// **'统计'**
+  String get statistics;
+
+  /// No description provided for @overview.
+  ///
+  /// In zh, this message translates to:
+  /// **'概览'**
+  String get overview;
+
+  /// No description provided for @total_group.
+  ///
+  /// In zh, this message translates to:
+  /// **'总分组'**
+  String get total_group;
+
+  /// No description provided for @total_entry.
+  ///
+  /// In zh, this message translates to:
+  /// **'总条目'**
+  String get total_entry;
+
+  /// No description provided for @expired_entry.
+  ///
+  /// In zh, this message translates to:
+  /// **'已过期条目'**
+  String get expired_entry;
+
+  /// No description provided for @totp_entry.
+  ///
+  /// In zh, this message translates to:
+  /// **'存在OTP条目'**
+  String get totp_entry;
+
+  /// No description provided for @resources.
+  ///
+  /// In zh, this message translates to:
+  /// **'资源'**
+  String get resources;
+
+  /// ID
+  ///
+  /// In zh, this message translates to:
+  /// **'附件 #{id}'**
+  String attachment_name(int id);
+
+  /// No description provided for @references.
+  ///
+  /// In zh, this message translates to:
+  /// **'引用'**
+  String get references;
+
+  /// No description provided for @custom_icon.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义图标'**
+  String get custom_icon;
+
+  /// ID
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义图标 {id}'**
+  String custom_icon_name(String id);
+
+  /// No description provided for @reused_passwords.
+  ///
+  /// In zh, this message translates to:
+  /// **'重复密码'**
+  String get reused_passwords;
+
+  /// No description provided for @short_passwords.
+  ///
+  /// In zh, this message translates to:
+  /// **'短密码'**
+  String get short_passwords;
+
+  /// No description provided for @weak_passwords.
+  ///
+  /// In zh, this message translates to:
+  /// **'弱密码'**
+  String get weak_passwords;
+
+  /// No description provided for @statistics_scope.
+  ///
+  /// In zh, this message translates to:
+  /// **'总数包含根分组，不计入回收站。过期、一次性密码及密码检查仅统计回收站以外的当前条目；资源引用可能来自回收站或历史版本。'**
+  String get statistics_scope;
 }
 
 class _MyLocalizationsDelegate extends LocalizationsDelegate<MyLocalizations> {

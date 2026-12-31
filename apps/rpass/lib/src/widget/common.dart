@@ -355,7 +355,7 @@ class _KdbxEntrySelectorDialogState extends State<KdbxEntrySelectorDialog> {
     _totalEntry.clear();
     final kdbx = Store.kdbx.kdbx!;
 
-    _totalEntry.addAll(await kdbx.getEntrys(sreach: _searchController.text));
+    _totalEntry.addAll(await kdbx.getEntries(sreach: _searchController.text));
     setState(() {});
   }
 

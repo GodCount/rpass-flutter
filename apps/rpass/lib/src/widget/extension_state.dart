@@ -23,7 +23,6 @@ import '../theme/theme.dart';
 import '../util/common.dart';
 import '../util/file.dart';
 import '../util/route.dart';
-import 'chip_list.dart';
 import 'common.dart';
 import 'extension_state.dart';
 import 'kdbx_history_list.dart';
@@ -280,6 +279,7 @@ extension StatefulBottomSheet on State {
               titleTextStyle: Theme.of(context).textTheme.titleLarge,
               actionsPadding: const EdgeInsets.only(right: 16),
               actions: actions,
+              forceMaterialTransparency: true,
             ),
             if (emptyPlaceholder != null)
               Expanded(
@@ -295,19 +295,21 @@ extension StatefulBottomSheet on State {
     );
   }
 
-  void showBinaryAction(
-    ChipListItem<Attachment> binary,
-    List<Attachment> attachments,
-  ) {
+  void showBinaryAction({
+    required Attachment attachment,
+    required List<Attachment> attachments,
+    String? title,
+  }) {
     final t = I18n.of(context)!;
     final lanFill = LanFillInherited.of(context);
     final kdbxProvider = Store.kdbx;
 
-    final title = binary.value.name;
-    final fileType = binary.value.fileType;
+    // ignore: no_leading_underscores_for_local_identifiers
+    final _title = title ?? attachment.name;
+    final fileType = attachment.fileType;
 
     showBottomSheetList(
-      title: title,
+      title: _title,
       children: [
         ListTile(
           enabled: fileType != null && fileType.supportPreview,
@@ -328,7 +330,7 @@ extension StatefulBottomSheet on State {
                         .toList();
 
                     final index = images.indexWhere(
-                      (item) => item.id == binary.value.id,
+                      (item) => item.id == attachment.id,
                     );
 
                     final items = images
@@ -352,11 +354,11 @@ extension StatefulBottomSheet on State {
                 case MatcherType.text:
                   context.pushRoute(
                     EditNotesRoute(
-                      title: binary.value.name,
+                      title: attachment.name,
                       text: utf8.decode(
-                        binary.value.data ??
+                        attachment.data ??
                             await kdbxProvider.kdbx!.getAttachment(
-                              id: binary.value.id,
+                              id: attachment.id,
                             ),
                       ),
                       readOnly: true,
@@ -379,11 +381,11 @@ extension StatefulBottomSheet on State {
           onTap: () async {
             try {
               final data =
-                  binary.value.data ??
-                  await kdbxProvider.kdbx!.getAttachment(id: binary.value.id);
+                  attachment.data ??
+                  await kdbxProvider.kdbx!.getAttachment(id: attachment.id);
               final result = await SimpleFile.saveFile(
                 data: data,
-                filename: title,
+                filename: _title,
               );
               showToast(result);
             } catch (e, s) {
@@ -409,9 +411,9 @@ extension StatefulBottomSheet on State {
               context.router.pop();
               try {
                 final data =
-                    binary.value.data ??
-                    await kdbxProvider.kdbx!.getAttachment(id: binary.value.id);
-                lanFill?.uploadFile(title, data);
+                    attachment.data ??
+                    await kdbxProvider.kdbx!.getAttachment(id: attachment.id);
+                lanFill?.uploadFile(_title, data);
               } catch (e, s) {
                 showError(e, s);
               }

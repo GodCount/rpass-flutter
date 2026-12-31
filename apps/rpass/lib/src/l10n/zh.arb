@@ -389,7 +389,38 @@
         }
     },
     "file_path": "文件路径",
-    "try_legacy_keyfile_hint":"当前密钥文件属于旧版格式, 是否切换为旧版密钥计算方式进行重试？",
+    "try_legacy_keyfile_hint": "当前密钥文件属于旧版格式, 是否切换为旧版密钥计算方式进行重试？",
     "debug": "调试",
-    "autofill_debug": "开启自动填充调试模式, 显示解析到的字段信息"
+    "autofill_debug": "开启自动填充调试模式, 显示解析到的字段信息",
+    "statistics": "统计",
+    "overview": "概览",
+    "total_group": "总分组",
+    "total_entry": "总条目",
+    "expired_entry": "已过期条目",
+    "totp_entry": "存在OTP条目",
+    "resources": "资源",
+    "attachment_name": "附件 #{id}",
+    "@attachment_name": {
+        "description": "ID",
+        "placeholders": {
+            "id": {
+                "type": "int"
+            }
+        }
+    },
+    "references": "引用",
+    "custom_icon": "自定义图标",
+    "custom_icon_name": "自定义图标 {id}",
+    "@custom_icon_name": {
+        "description": "ID",
+        "placeholders": {
+            "id": {
+                "type": "String"
+            }
+        }
+    },
+    "reused_passwords": "重复密码",
+    "short_passwords": "短密码",
+    "weak_passwords": "弱密码",
+    "statistics_scope": "总数包含根分组，不计入回收站。过期、一次性密码及密码检查仅统计回收站以外的当前条目；资源引用可能来自回收站或历史版本。"
 }

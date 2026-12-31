@@ -98,7 +98,7 @@ class _ExportAccountPageState extends State<ExportAccountPage>
       try {
         final result = jsonToCsv(
           adapter.export(
-            (await kdbx.getEntrys())
+            (await kdbx.getEntries())
                 .map((item) => item.toPlainMapEntry())
                 .toList(),
           ),
