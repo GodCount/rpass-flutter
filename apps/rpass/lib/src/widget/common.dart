@@ -10,7 +10,6 @@ import '../i18n.dart';
 import '../kdbx/kdbx.dart';
 import '../store/index.dart';
 import '../util/common.dart';
-import '../util/one_time_password.dart';
 import 'extension_state.dart';
 import 'kdbx_icon.dart';
 
@@ -676,13 +675,9 @@ class _QrCodeDialogState extends State<QrCodeDialog> {
 typedef OnUpdateCallback = void Function();
 
 class OtpDownCount extends StatefulWidget {
-  const OtpDownCount({
-    super.key,
-    required this.authOneTimePassword,
-    this.onUpdate,
-  });
+  const OtpDownCount({super.key, required this.totp, this.onUpdate});
 
-  final AuthOneTimePassword authOneTimePassword;
+  final Totp totp;
   final OnUpdateCallback? onUpdate;
 
   @override
@@ -694,11 +689,13 @@ class _OtpDownCountState extends State<OtpDownCount>
   late AnimationController _controller;
   late Animation<double> _animation;
 
+  late int _period = widget.totp.period;
+
   @override
   void initState() {
     _controller = AnimationController(
       reverseDuration: const Duration(seconds: 1),
-      duration: Duration(seconds: widget.authOneTimePassword.period),
+      duration: Duration(seconds: widget.totp.period),
       vsync: this,
     )..repeat();
 
@@ -714,12 +711,21 @@ class _OtpDownCountState extends State<OtpDownCount>
       } else if (status == AnimationStatus.reverse && widget.onUpdate != null) {
         Timer(const Duration(milliseconds: 100), widget.onUpdate!);
       } else if (status == AnimationStatus.dismissed) {
-        _controller.forward(from: widget.authOneTimePassword.percent());
+        _controller.forward(from: widget.totp.percent());
       }
     });
 
-    _controller.forward(from: widget.authOneTimePassword.percent());
+    _controller.forward(from: widget.totp.percent());
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant OtpDownCount oldWidget) {
+    if (widget.totp.period != oldWidget.totp.period) {
+      _period = widget.totp.period;
+      setState(() {});
+    }
+    super.didUpdateWidget(oldWidget);
   }
 
   @override
@@ -729,10 +735,7 @@ class _OtpDownCountState extends State<OtpDownCount>
   }
 
   String downcount() {
-    return (widget.authOneTimePassword.period -
-            (_animation.value * widget.authOneTimePassword.period))
-        .round()
-        .toString();
+    return (_period - (_animation.value * _period)).round().toString();
   }
 
   @override

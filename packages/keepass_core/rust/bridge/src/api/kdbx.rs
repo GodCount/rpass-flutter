@@ -14,7 +14,7 @@ use keepass::db::{
     CUSTOM_MASTER_KEY_CHANGE_REC_CHANGED, CUSTOM_MEMORY_PROTECTION_CHANGED, CannotDeleteRootError,
     CustomIconId, CustomIconNotFoundError, DatabaseFormatError, DatabaseOpenError,
     DatabaseSaveError, DestinationGroupNotFoundError, DuplicateEntryIdError, DuplicateGroupIdError,
-    EntryId, GroupId, GroupRef, MoveGroupError, Value,
+    EntryId, GroupId, GroupRef, MoveGroupError, TOTP, Value,
 };
 
 use keepass::error::{DatabaseKeyError, DatabaseVersionParseError, RandomError};
@@ -32,7 +32,7 @@ pub use keepass::{
     },
     db::{
         AutoType, AutoTypeAssociation, Color, CustomDataItem, CustomDataValue,
-        DataTransferObfuscation, MemoryProtection, Times,
+        DataTransferObfuscation, MemoryProtection, TOTPAlgorithm, Times,
         merge::{
             MergeEventTarget as MergeEventTarget2, MergeEventType, MergeLog as MergeLog2, MetaField,
         },
@@ -43,7 +43,7 @@ pub use infer::MatcherType;
 
 use log::{info, warn};
 use utils_proc_macro::frb_string_constant;
-use zeroize::Zeroize;
+use zeroize::{Zeroize, ZeroizeOnDrop};
 
 use crate::api::kdbx::KdbxAction::UpdateSyncEntry;
 use crate::api::utils::{
@@ -2659,6 +2659,162 @@ pub struct AutofillDataset {
     pub message: Option<String>,
     #[frb(non_final)]
     pub data: Option<Vec<HashMap<String, Option<String>>>>,
+}
+
+#[frb(mirror(TOTPAlgorithm))]
+pub enum _TOTPAlgorithm {
+    Sha1,
+    Sha256,
+    Sha512,
+}
+
+#[derive(Clone, PartialEq, Eq, Zeroize, ZeroizeOnDrop)]
+pub enum TOTPKind {
+    Rfc6238,
+    Custom,
+}
+
+#[frb(opaque)]
+#[derive(PartialEq, Eq, Zeroize, ZeroizeOnDrop)]
+pub struct Totp {
+    totp: TOTP,
+    kind: TOTPKind,
+}
+
+impl Totp {
+    #[frb(sync)]
+    pub fn new(
+        secret: String,
+        label: Option<String>,
+        issuer: Option<String>,
+        period: Option<i32>,
+        digits: Option<i32>,
+        algorithm: Option<TOTPAlgorithm>,
+    ) -> Result<Self, String> {
+        let mut totp = TOTP::new(secret).map_err(|err| err.to_string())?;
+
+        totp.label = label;
+        totp.issuer = issuer;
+
+        if let Some(period) = period {
+            totp.period = period as u64;
+        }
+
+        if let Some(digits) = digits {
+            totp.digits = digits as u32;
+        }
+
+        if let Some(algorithm) = algorithm {
+            totp.algorithm = algorithm;
+        }
+
+        Ok(Totp {
+            kind: match (totp.period, totp.digits, &totp.algorithm) {
+                (30, 6, &TOTPAlgorithm::Sha1) => TOTPKind::Rfc6238,
+                _ => TOTPKind::Custom,
+            },
+            totp,
+        })
+    }
+
+    #[frb(sync)]
+    pub fn parse(mut value: String) -> Result<Self, String> {
+        let totp = value
+            .as_str()
+            .parse::<TOTP>()
+            .map_err(|err| err.to_string())?;
+
+        value.zeroize();
+
+        Ok(Totp {
+            kind: match (totp.period, totp.digits, &totp.algorithm) {
+                (30, 6, &TOTPAlgorithm::Sha1) => TOTPKind::Rfc6238,
+                _ => TOTPKind::Custom,
+            },
+            totp,
+        })
+    }
+
+    #[frb(sync)]
+    pub fn try_parse(value: String) -> Option<Self> {
+        Self::parse(value).ok()
+    }
+
+    #[frb(sync)]
+    pub fn copy(
+        &self,
+        secret: Option<String>,
+        label: Option<String>,
+        issuer: Option<String>,
+        period: Option<i32>,
+        digits: Option<i32>,
+        algorithm: Option<TOTPAlgorithm>,
+    ) -> Result<Self, String> {
+        let mut totp =
+            TOTP::new(secret.unwrap_or(self.get_secret())).map_err(|err| err.to_string())?;
+
+        totp.label = label.or(self.totp.label.clone());
+        totp.issuer = issuer.or(self.totp.issuer.clone());
+        totp.period = period.map(|v| v as u64).unwrap_or(self.totp.period);
+        totp.digits = digits.map(|v| v as u32).unwrap_or(self.totp.digits);
+        totp.algorithm = algorithm.unwrap_or(self.totp.algorithm.clone());
+
+        Ok(Totp {
+            kind: match (totp.period, totp.digits, &totp.algorithm) {
+                (30, 6, &TOTPAlgorithm::Sha1) => TOTPKind::Rfc6238,
+                _ => TOTPKind::Custom,
+            },
+            totp,
+        })
+    }
+
+    #[frb(sync)]
+    pub fn code(&self) -> String {
+        self.totp
+            .value_now()
+            .map(|item| item.code)
+            .unwrap_or_default()
+    }
+
+    #[frb(sync)]
+    pub fn to_url(&self) -> String {
+        self.totp.to_url()
+    }
+
+    #[frb(sync)]
+    pub fn get_secret(&self) -> String {
+        self.totp.get_secret()
+    }
+
+    #[frb(getter, sync)]
+    pub fn label(&self) -> Option<String> {
+        self.totp.label.clone()
+    }
+
+    #[frb(getter, sync)]
+    pub fn issuer(&self) -> Option<String> {
+        self.totp.issuer.clone()
+    }
+
+    #[frb(getter, sync)]
+    pub fn period(&self) -> i32 {
+        self.totp.period as i32
+    }
+
+    #[frb(getter, sync)]
+    pub fn digits(&self) -> i32 {
+        self.totp.digits as i32
+    }
+
+    #[frb(getter, sync)]
+    pub fn algorithm(&self) -> TOTPAlgorithm {
+        self.totp.algorithm.clone()
+    }
+
+    #[frb(getter, sync)]
+    pub fn kind(&self) -> TOTPKind {
+        self.kind.clone()
+    }
 }
 
 #[frb(rust2dart(dart_type = "Color", dart_code = "Color({})"))]

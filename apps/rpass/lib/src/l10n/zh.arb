@@ -391,5 +391,14 @@
     "file_path": "文件路径",
     "try_legacy_keyfile_hint":"当前密钥文件属于旧版格式, 是否切换为旧版密钥计算方式进行重试？",
     "debug": "调试",
-    "autofill_debug": "开启自动填充调试模式, 显示解析到的字段信息"
+    "autofill_debug": "开启自动填充调试模式, 显示解析到的字段信息",
+    "otp_settings": "OTP 设置",
+    "otp_secret": "密钥",
+    "otp_type": "类型",
+    "otp_type_custom": "自定义",
+    "url": "URL",
+    "hash_algorithm": "哈希算法",
+    "time_step": "时间步进",
+    "otp_digits": "数字位数",
+    "save_settings": "保存设置"
 }

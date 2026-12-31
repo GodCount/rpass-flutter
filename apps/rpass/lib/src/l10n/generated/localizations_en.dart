@@ -860,4 +860,31 @@ class MyLocalizationsEn extends MyLocalizations {
   @override
   String get autofill_debug =>
       'Turn on the autofill debugging mode and display the parsed field information';
+
+  @override
+  String get otp_settings => 'OTP Settings';
+
+  @override
+  String get otp_secret => 'Secret';
+
+  @override
+  String get otp_type => 'Type';
+
+  @override
+  String get otp_type_custom => 'Custom';
+
+  @override
+  String get url => 'URL';
+
+  @override
+  String get hash_algorithm => 'Hash Algorithm';
+
+  @override
+  String get time_step => 'Time Step';
+
+  @override
+  String get otp_digits => 'Digits';
+
+  @override
+  String get save_settings => 'Save Settings';
 }

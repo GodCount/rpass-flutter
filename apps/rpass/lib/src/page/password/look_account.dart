@@ -21,7 +21,6 @@ import '../route.dart';
 import '../../i18n.dart';
 import '../../kdbx/kdbx.dart';
 import '../../util/common.dart';
-import '../../util/one_time_password.dart';
 import '../../widget/chip_list.dart';
 import '../../widget/common.dart';
 import '../../widget/extension_state.dart';
@@ -1046,13 +1045,13 @@ class _LookOtPasswordListTile extends StatefulWidget {
 }
 
 class _LookOtPasswordListTileState extends State<_LookOtPasswordListTile> {
-  AuthOneTimePassword? _authOneTimePassword;
+  Totp? totp;
   String errorMessage = "";
 
   @override
   void initState() {
     try {
-      _authOneTimePassword = AuthOneTimePassword.parse(widget.oneTimePassword);
+      totp = Totp.parse(value: widget.oneTimePassword);
     } catch (e) {
       errorMessage = e.toString();
     }
@@ -1062,19 +1061,28 @@ class _LookOtPasswordListTileState extends State<_LookOtPasswordListTile> {
   @override
   Widget build(BuildContext context) {
     final t = I18n.of(context)!;
+
+    final code = totp?.code();
+    final codeNum = code != null ? int.tryParse(code) : null;
+
     return ListTile(
       shape: widget.shape,
       title: Padding(
         padding: const EdgeInsets.only(left: 6),
-        child: _authOneTimePassword != null
-            ? AnimatedFlipCounter(
-                duration: const Duration(milliseconds: 900),
-                value: _authOneTimePassword!.code(),
-                mainAxisAlignment: MainAxisAlignment.start,
-                thousandSeparator: " ",
-                wholeDigits: 6,
-                textStyle: Theme.of(context).textTheme.headlineMedium,
-              )
+        child: code != null
+            ? codeNum != null
+                  ? AnimatedFlipCounter(
+                      duration: const Duration(milliseconds: 900),
+                      value: codeNum,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      thousandSeparator: " ",
+                      wholeDigits: totp!.digits,
+                      textStyle: Theme.of(context).textTheme.headlineMedium,
+                    )
+                  : Text(
+                      code,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    )
             : Text(
                 t.throw_message(errorMessage),
                 style: Theme.of(
@@ -1082,9 +1090,9 @@ class _LookOtPasswordListTileState extends State<_LookOtPasswordListTile> {
                 ).textTheme.titleLarge?.copyWith(color: Colors.redAccent),
               ),
       ),
-      trailing: _authOneTimePassword != null
+      trailing: totp != null
           ? OtpDownCount(
-              authOneTimePassword: _authOneTimePassword!,
+              totp: totp!,
               onUpdate: () {
                 setState(() {});
               },
@@ -1092,7 +1100,7 @@ class _LookOtPasswordListTileState extends State<_LookOtPasswordListTile> {
           : null,
       onTap: widget.onTap,
       onLongPress: () {
-        writeClipboard(_authOneTimePassword!.codeString());
+        writeClipboard(totp!.code());
       },
     );
   }
