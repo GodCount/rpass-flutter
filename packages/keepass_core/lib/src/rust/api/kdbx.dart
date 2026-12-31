@@ -1256,7 +1256,7 @@ class PasswordCharacterSet {
       );
 
   static String randomPassword({
-    required BigInt length,
+    required int length,
     List<String>? charSet,
     bool? eachSetIncludeOne,
   }) => RustLib.instance.api.crateApiKdbxPasswordCharacterSetRandomPassword(

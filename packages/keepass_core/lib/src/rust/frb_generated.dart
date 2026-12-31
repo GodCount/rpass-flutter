@@ -334,7 +334,7 @@ abstract class RustLibApi extends BaseApi {
   });
 
   String crateApiKdbxPasswordCharacterSetRandomPassword({
-    required BigInt length,
+    required int length,
     List<String>? charSet,
     bool? eachSetIncludeOne,
   });
@@ -2394,7 +2394,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   String crateApiKdbxPasswordCharacterSetRandomPassword({
-    required BigInt length,
+    required int length,
     List<String>? charSet,
     bool? eachSetIncludeOne,
   }) {
@@ -2402,7 +2402,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_usize(length, serializer);
+          sse_encode_i_32(length, serializer);
           sse_encode_opt_list_String(charSet, serializer);
           sse_encode_opt_box_autoadd_bool(eachSetIncludeOne, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 62)!;

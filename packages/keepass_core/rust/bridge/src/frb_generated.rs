@@ -2795,7 +2795,7 @@ fn wire__crate__api__kdbx__password_character_set_random_password_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_length = <usize>::sse_decode(&mut deserializer);
+            let api_length = <i32>::sse_decode(&mut deserializer);
             let api_char_set = <Option<Vec<String>>>::sse_decode(&mut deserializer);
             let api_each_set_include_one = <Option<bool>>::sse_decode(&mut deserializer);
             deserializer.end();

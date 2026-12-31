@@ -2903,11 +2903,13 @@ impl PasswordCharacterSet {
 
     #[frb(sync)]
     pub fn random_password(
-        length: usize,
+        length: i32,
         char_set: Option<Vec<String>>,
         each_set_include_one: Option<bool>,
     ) -> String {
         use rand::prelude::*;
+
+        let length = length as usize;
 
         if length == 0 {
             return String::new();
@@ -4173,5 +4175,79 @@ mod test {
             parsed.parse_objects,
             expected(vec![(Some("field"), "unclosed")])
         );
+    }
+
+    #[test]
+    fn test_random_password() {
+        // length
+        assert_eq!(
+            PasswordCharacterSet::random_password(0, None, None)
+                .chars()
+                .count(),
+            0
+        );
+        assert_eq!(
+            PasswordCharacterSet::random_password(4, None, None)
+                .chars()
+                .count(),
+            4
+        );
+
+        // include char
+        let password = PasswordCharacterSet::random_password(20, None, None);
+        assert!(
+            password
+                .chars()
+                .any(|char| PASS_LOWER_CASE_LETTERS.contains(char))
+        );
+        assert!(
+            password
+                .chars()
+                .any(|char| PASS_UPPER_CASE_LETTERS.contains(char))
+        );
+        assert!(password.chars().any(|char| PASS_NUMBERS.contains(char)));
+        assert!(password.chars().any(|char| PASS_SYMBOLS.contains(char)));
+        assert!(password.chars().any(|char| PASS_BRACKETS.contains(char)));
+
+        // custom char
+        let custom_text = "µ∫√ç¬˚∆πø";
+        let password =
+            PasswordCharacterSet::random_password(20, Some(vec![custom_text.to_string()]), None);
+        assert!(password.chars().all(|char| custom_text.contains(char)));
+
+        // include char from each set
+        let password = PasswordCharacterSet::random_password(
+            20,
+            Some(vec![PASS_LOWER_CASE_LETTERS.to_string()]),
+            None,
+        );
+        assert!(
+            password
+                .chars()
+                .any(|char| PASS_LOWER_CASE_LETTERS.contains(char))
+        );
+
+        let password = PasswordCharacterSet::random_password(
+            20,
+            Some(vec![PASS_UPPER_CASE_LETTERS.to_string()]),
+            None,
+        );
+        assert!(
+            password
+                .chars()
+                .any(|char| PASS_UPPER_CASE_LETTERS.contains(char))
+        );
+
+        let password =
+            PasswordCharacterSet::random_password(20, Some(vec![PASS_NUMBERS.to_string()]), None);
+        assert!(password.chars().any(|char| PASS_NUMBERS.contains(char)));
+
+        let password =
+            PasswordCharacterSet::random_password(20, Some(vec![PASS_SYMBOLS.to_string()]), None);
+        assert!(password.chars().any(|char| PASS_SYMBOLS.contains(char)));
+
+        let password =
+            PasswordCharacterSet::random_password(20, Some(vec![PASS_BRACKETS.to_string()]), None);
+        assert!(password.chars().any(|char| PASS_BRACKETS.contains(char)));
     }
 }
